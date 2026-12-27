@@ -23,12 +23,9 @@
     <string name="s_123ca067f1">不显示「允许安装应用吗？」弹窗，直接安装</string>
     <string name="s_1324e4e45b">已授权</string>
     <string name="s_13f14f05dd">未找到相关功能，换个关键词试试</string>
-    <string name="s_13fac48fcf">P09 功能测试</string>
     <string name="s_141b0b372e">禁用高音量警告</string>
     <string name="s_15270e4683">UpdateListAdapter/ExpUpdateListAdapter.ބ(List) before → 展开标记置 true</string>
-    <string name="s_157db21e1d">DEX 优化</string>
     <string name="s_1625d817de">ApkInfo.&lt;init&gt; / SourceInfo.&lt;init&gt; after 缓存 + ApkInfoView.loadApkInfo after 插卡片</string>
-    <string name="s_16b1203c13">静态 DEX 扫描</string>
     <string name="s_17ffc3dcbe">LSPosed 状态</string>
     <string name="s_184e98a234">搜索页不再显示人气热搜、精品推荐、热门APP合集、大家正在搜，并隐藏「无更多内容」</string>
     <string name="s_18c63459a2">默认</string>
@@ -50,14 +47,12 @@
     <string name="s_265f273cf1">天气</string>
     <string name="s_2828b79cbd">桌面</string>
     <string name="s_284a98fa89">运行日志</string>
-    <string name="s_28ce45a457">需要 root 权限才能测试 Hook 点</string>
     <string name="s_28d20e6417">保存收藏表情到相册</string>
     <string name="s_28f600ae3c">软件商店</string>
     <string name="s_2b8b87b9c8">SimpleHotsContainer.onFinishInflate() 后整块 setVisibility(GONE)</string>
     <string name="s_2b98223042">主题风格</string>
     <string name="s_2c0c6c20af">快充时显示紫色电池图标</string>
     <string name="s_2c6127000d">更新与工具</string>
-    <string name="s_2c8796812d">尚无结果。批量扫描会先检查所有目标包的 DEX，再向当前运行的宿主进程请求运行时补充。</string>
     <string name="s_2e614aa76a">OplusPowerUI.start() after → 注销 mVolumeReceiver</string>
     <string name="s_2ebcd995d0">结果报告</string>
     <string name="s_2f586bd4b8">实时预览</string>
@@ -71,10 +66,8 @@
     <string name="s_36bf8eee3e">已定位</string>
     <string name="s_37485a762c">临近响铃时显示闹钟图标</string>
     <string name="s_37895a200e">Gitee 仓库</string>
-    <string name="s_3837e752df">优化完成</string>
     <string name="s_383cc43c4e">已静音</string>
     <string name="s_38e01c2804">点状态栏回到列表顶部，可选三种触发模式</string>
-    <string name="s_3904229b67">逐包重新编译，并强制停止成功优化的宿主应用以重新注入</string>
     <string name="s_3906aec532">› 宿主应用（点击展开）</string>
     <string name="s_3935809415">Artk Tool 图标</string>
     <string name="s_39e6f6d0a5">P10 界面设置</string>
@@ -82,7 +75,6 @@
     <string name="s_f20c285089">AppDetail 跳转判定 → 恒返回 9（跳过验证、不跳转）。安装器 17.0.1 为 x5.a(Context)，旧版为 m1.c 的 static int(Context,String)</string>
     <string name="s_41e8e8b993">深色</string>
     <string name="s_42dfccdda4">SearchHomeCardAdapterPresenter 剔除 5001(按标题)/100004/100203；FooterLoadingView.showNoMoreRoot 短路</string>
-    <string name="s_44a4147c82">优化进度</string>
     <string name="s_464c798db0">标红状态栏时钟的「1」</string>
     <string name="s_46c4996527">繁體中文</string>
     <string name="s_484c3da92f">P04 设置</string>
@@ -90,8 +82,6 @@
     <string name="s_48d0a09bdd">浅色</string>
     <string name="s_495036a840">一键开关浏览器简洁模式</string>
     <string name="s_49b5575a6f">音量面板的音量条上显示当前百分比（非控制中心），位置跟随填充</string>
-    <string name="s_49dbd2b6e9">复制探测报告</string>
-    <string name="s_4c8c6e65c2">批量优化目标应用</string>
     <string name="s_4db42753a9">允许安装低于当前版本的软件</string>
     <string name="s_4e133a5e7d">界面与功能代号</string>
     <string name="s_4fa30feaaa">尚未扫描</string>
@@ -126,7 +116,6 @@
     <string name="s_671273e1a0">读取并查看会话列表</string>
     <string name="s_67268e4ac2">声音与音量</string>
     <string name="s_67604a9274">分组入口</string>
-    <string name="s_683a04c419">测试功能</string>
     <string name="s_6a51b6890f">重启作用域</string>
     <string name="s_6ae7b30166">最近删除中点选彻底删除后可立即确认</string>
     <string name="s_6bdab6fbee">重复闹钟不再长期占用状态栏，仅在响铃前指定小时数才显示图标</string>
@@ -136,7 +125,6 @@
     <string name="s_6e48e4e280">无法写入所选文件</string>
     <string name="s_6e9dbbd31c">移除启动页应用推荐</string>
     <string name="s_6f857ff71a">发灰/塌陷</string>
-    <string name="s_6fba8eb61c">批量 Hook 扫描</string>
     <string name="s_6fd6c5e69a">移除首页搜索栏滚动热词与搜索页搜索框下方推荐词</string>
     <string name="s_70d9da7408">启用浏览器简洁模式</string>
     <string name="s_70eeca5ec2">系统交互</string>
@@ -157,7 +145,6 @@
     <string name="s_7be5996306">进入更新页自动展开全部可更新应用</string>
     <string name="s_7c102da2a0">舒缓</string>
     <string name="s_7cf44d21bf">硬切入</string>
-    <string name="s_7d7c3e446c">优化中</string>
     <string name="s_7e51ee915e">蓝牿未连接时不再常驻状态栏图标</string>
     <string name="s_7f35c93a7a">移除彻底删除倒计时</string>
     <string name="s_7f830ac4f8">允许降级安装</string>
@@ -169,7 +156,6 @@
     <string name="s_838a6bdd99">已静音（重启 Telegram 后生效）</string>
     <string name="s_845e76b192">显示充电信息通知</string>
     <string name="s_852447a95d">已读（需重启 TG）</string>
-    <string name="s_855bc10140">开始优化</string>
     <string name="s_85b84ccd75">充电时常驻通知显示电压、电流、功率、电量与温度，锁屏可见</string>
     <string name="s_86143b52f0">安装界面展示包名、版本、签名等完整信息</string>
     <string name="s_86a8113b11">需重启</string>
@@ -177,7 +163,7 @@
     <string name="s_88d0385800">软件相关</string>
     <string name="s_8ad629e52f">已读</string>
     <string name="s_8b3cd75f47">广告类</string>
-    <string name="s_8b3fa232b1">MemoryInfoManager(dh6).h()V after 强制 d=true（m 被 first_api_level&gt;34 强制 false 导致原永不显示）</string>
+    <string name="s_13b0ce6ff1">MemoryInfoManager 按签名特征定位（17.6.4 为 sj6，旧版 dh6）：h()V / 构造器 after 强制 d=true；再 hook getIsMem() 恒返回 true 并主动调 y(true) 刷新（m 被 first_api_level>34 强制 false 导致原永不显示）</string>
     <string name="s_8b69fa12d1">颜色模式、主题风格与界面语言</string>
     <string name="s_8b9c17a1cb">暂无日志</string>
     <string name="s_8bb0f070be">禁用浏览器通知</string>
@@ -197,7 +183,6 @@
     <string name="s_9df7f05fa7">NoticeDataUtils.createAdData 短路 TYPE_SDK_ADS 页；OPPOFeedAdItemCreator.create 返回 null</string>
     <string name="s_a0526e72f8">导出配置</string>
     <string name="s_a0aad85d45">控制中心进度条显示百分比</string>
-    <string name="s_a11f06fc93">静态定位 Hook 点</string>
     <string name="s_a12db75ae1">控制中心</string>
     <string name="s_a19c3bb4aa">响铃前 6 小时</string>
     <string name="s_a21705bc5f">显示最近任务可用内存</string>
@@ -207,7 +192,6 @@
     <string name="s_a598638319">配置已导出</string>
     <string name="s_a613e956b2">模块总开关</string>
     <string name="s_a6e609ab5a">TitleBarHome.i0() 恒 false + DarkWordCard.setVisible() 恒 false</string>
-    <string name="s_a711a45768">复制名称</string>
     <string name="s_a816d284cf">移除频道广告</string>
     <string name="s_a81935a6be">会话操作</string>
     <string name="s_aa2129fb29">控制中心亮度/音量滑动条上显示当前百分比，位置跟随填充</string>
@@ -232,14 +216,12 @@
     <string name="s_b8789d743e">需重启 TG</string>
     <string name="s_b87e250191">会话列表</string>
     <string name="s_b88b3b6832">隐藏未连接的蓝牙图标</string>
-    <string name="s_b8d14eaf29">复制当前探测报告，便于定位未命中的 Hook 点</string>
     <string name="s_ba0b77c886">进入频道</string>
     <string name="s_ba495026bd">关于与支持</string>
     <string name="s_ba64ca649e">检测结果概览</string>
     <string name="s_bba31ff209">移除搜索页输入栏快捷项</string>
     <string name="s_bccf27416f">移除更新下载页推荐</string>
     <string name="s_bd6de23a83">番茄小说</string>
-    <string name="s_bea6ae5786">需要 root 权限才能扫描目标应用 DEX</string>
     <string name="s_c0c122a0c2">运行时补充</string>
     <string name="s_c101f056b5">绕过下载速度限制</string>
     <string name="s_c15415d340">无法读取所选文件</string>

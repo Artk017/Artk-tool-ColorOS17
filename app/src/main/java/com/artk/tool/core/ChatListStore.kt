@@ -7,7 +7,7 @@ import android.content.SharedPreferences
  * Telegram 会话列表的持久化（app 侧）。
  *
  * Hook 侧在 Telegram 进程内读到会话列表后广播过来，这里落盘，
- * 由「功能测试」页的 Telegram 条目点开查看。
+ * 由 Telegram 分类页的「读取并查看会话列表」入口点开查看。
  *
  * 每行格式：`标题|未读数|置顶(0/1)|会话id`
  */

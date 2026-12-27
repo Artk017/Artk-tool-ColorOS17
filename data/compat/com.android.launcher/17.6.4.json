@@ -1,0 +1,21 @@
+{
+  "_schema": 1,
+  "package": "com.android.launcher",
+  "versionName": "17.6.4",
+  "versionCode": 170060004,
+  "verifiedAt": "2026-12-27T10:43:07+08:00",
+  "source": "实机最近任务界面 + LSPosed 模块日志 + 静默探测 + jadx 全量反编译（PJZ110 / Android 17 / ColorOS V17）",
+  "note": "桌面从 17.5.5 升到 17.6.4 后混淆名整体重排：MemoryInfoManager 由默认包 dh6 变为 sj6，而 dh6 变成无关的图标 Function 类（只有 int a 字段），旧 Hook 按 dh6.d 找 boolean 字段失败，模块日志持续报「launcher_ram_in_recents 未生效：字段 d 未找到或类型不符」。语义未变：sj6.h() = updateMemoDisplaySwitch()，d = Settings.Secure.getInt(\"display_memory_information_recent_task\")==1 && m，m 因 first_api_level>34 恒 false；sj6.a(Context) 是静态单例；OplusClearAllPanelView.getIsMem() 返回 sj6.a(ctx).d，y(boolean) 在 d 为 true 时异步填充内存信息。反编译产物在 hooklab/reports/launcher_17.6.4/（忽略目录）。",
+  "features": {
+    "launcher_ram_in_recents": {
+      "status": "FIXED_FEATURE_BASED",
+      "hookPoint": "LauncherRamInfoHook.locate() 按签名特征从候选类 [sj6, dh6] 定位：static a(Context)→自身 + boolean d + 无参 void h()，探测与挂载共用；hook h()/构造器 after 强制 d=true，并 hook 未混淆的 getIsMem() 恒返回 true、面板构造后 postDelayed 主动调 y(true) 刷新。不再硬编码单个混淆名。",
+      "classes": [
+        "sj6",
+        "dh6",
+        "com.oplus.quickstep.views.OplusClearAllPanelView"
+      ],
+      "evidence": "2026-12-27 实机：重启 launcher 作用域后 LSPosed 日志无新增「未生效」WARN；静默探测 launcher_ram_in_recents|OK|sj6 + OplusClearAllPanelView.y；打开最近任务界面 uiautomator dump 出现「一键清理, 总共16.0 GB + 12.0 GB，17.3 GB可用」与「17.3 GB 可用 | 16.0+12.0 GB」。"
+    }
+  }
+}

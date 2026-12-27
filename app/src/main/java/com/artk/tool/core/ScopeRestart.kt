@@ -110,7 +110,7 @@ object ScopeRestart {
     ): Boolean {
         val scopes = pendingScopes(context)
         if (scopes.isEmpty()) {
-            Toast.makeText(context, R.string.scope_restart_none_pending, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.rs(R.string.scope_restart_none_pending), Toast.LENGTH_SHORT).show()
             return false
         }
         if (!RunGate.isRootGranted(context)) return false

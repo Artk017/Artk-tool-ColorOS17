@@ -20,6 +20,8 @@ import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.CouiDialogPlacement
 import com.itos.coui.sheet.BottomSheet
 import com.artk.tool.core.ScopeRestart
+import com.artk.tool.core.ModulePrefs
+import com.artk.tool.core.RunGate
 import com.artk.tool.core.RootShell
 import com.artk.tool.core.ScopeProcess
 import androidx.compose.runtime.getValue
@@ -47,7 +49,6 @@ import com.artk.tool.core.ThemePrefs
 import com.artk.tool.core.UiPrefs
 import com.artk.tool.ui.coui.screens.CategoryScreen
 import com.artk.tool.ui.coui.screens.ChatListScreen
-import com.artk.tool.ui.coui.screens.FeatureTestScreen
 import com.artk.tool.ui.coui.screens.FeaturesScreen
 import com.artk.tool.ui.coui.screens.HomeScreen
 import com.artk.tool.ui.coui.screens.SearchScreen
@@ -83,7 +84,6 @@ class NavState(
             Screen.Features -> "features"
             is Screen.SoftwareGroup -> "software_group"
             Screen.ChatList -> "chatlist"
-            Screen.FeatureTest -> "feature_test"
             Screen.UiSettings -> "ui_settings"
             Screen.Search -> "search"
             Screen.Settings -> "settings"
@@ -143,6 +143,21 @@ fun ArtkRoot() {
     val tick = rememberPrefTick()
     @Suppress("UNUSED_VARIABLE") val revision = tick.intValue
     val context = LocalContext.current
+    // root 与 LSPosed 激活缺一不可：不满足时只保留主页，且不响应切页/手势/顶栏动作
+    var serviceReady by remember { mutableStateOf(ModulePrefs.isRemoteReady) }
+    DisposableEffect(Unit) {
+        val cb: (Boolean) -> Unit = { serviceReady = it }
+        ModulePrefs.addOnReadyCallback(cb)
+        onDispose { ModulePrefs.removeOnReadyCallback(cb) }
+    }
+    val rootReady = remember(serviceReady) { RunGate.isRootGranted(context) }
+    val accessGranted = rootReady && serviceReady
+    LaunchedEffect(accessGranted) {
+        if (!accessGranted) {
+            stack.clear()
+            tab.intValue = RootTab.HOME.ordinal
+        }
+    }
     PreloadAppIcons()
     val animMs = UiPrefs.animMs(context)
     var restartChooserOpen by remember { mutableStateOf(false) }
@@ -150,7 +165,7 @@ fun ArtkRoot() {
     val scopeChooserVisible = remember { mutableStateOf(false) }
 
     // 保持返回回调挂在根组合层，不随主题内容重建；enabled 由已同步恢复的栈决定。
-    BackHandler(enabled = stack.isNotEmpty()) { nav.back() }
+    BackHandler(enabled = accessGranted && stack.isNotEmpty()) { nav.back() }
 
     // 主题设置真正驱动 COUI：深浅与强调色都从偏好读取，切换后无需重建 Activity
     val dark = ThemePrefs.isDark(context)
@@ -171,7 +186,7 @@ fun ArtkRoot() {
     CouiTheme(darkTheme = dark, colorScheme = scheme) {
         // 启动空闲期预热主页面组件，消除冷启动后第一次导航的首帧卡顿
         WarmUpComposables(nav, tick, PaddingValues(0.dp))
-        val screen = nav.current
+        val screen = if (accessGranted) nav.current else Screen.Home
         val title = DebugMarks.mark(DebugMarks.pageCode(screen), screenTitle(context, screen))
         val colors = CouiPageDefaults.themeColors()
 
@@ -185,7 +200,7 @@ fun ArtkRoot() {
                         Text(text = com.artk.tool.ui.coui.L10n.of(LocalContext.current, title), kind = CouiTextKind.TopBar)
                     },
                     actions = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        if (accessGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                             // 重启与软重启合并为一个入口，点击后自行选择
                             TopAppBarButton(onClick = { restartChooserOpen = true }) {
                                 Icon(painterResource(com.artk.tool.R.drawable.ic_restart), "重启")
@@ -199,7 +214,7 @@ fun ArtkRoot() {
                         }
                     },
                     navigationIcon = {
-                        if (stack.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        if (accessGranted && stack.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                             TopAppBarButton(onClick = { nav.back() }) {
                                 Icon(CouiIcons.Filled.Back, "返回")
                             }
@@ -208,6 +223,7 @@ fun ArtkRoot() {
                 )
             },
             bottomBar = {
+                if (!accessGranted) return@Scaffold
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     NavigationBar(
                         items = RootTab.values().mapIndexed { index, item ->
@@ -247,7 +263,7 @@ fun ArtkRoot() {
             AnimatedContent(
                 targetState = screen,
                 modifier = Modifier.pointerInput(stack.isEmpty(), screen) {
-                    if (stack.isEmpty()) {
+                    if (accessGranted && stack.isEmpty()) {
                         var distance = 0f
                         detectHorizontalDragGestures(
                             onDragStart = { distance = 0f },
@@ -278,7 +294,6 @@ fun ArtkRoot() {
                         is Screen.SoftwareGroup -> SoftwareGroupScreen(padding, nav, tick, target.title)
                         is Screen.Category -> CategoryScreen(padding, nav, tick, target.title)
                         Screen.ChatList -> ChatListScreen(padding, nav)
-                        Screen.FeatureTest -> FeatureTestScreen(padding, tick)
                         Screen.UiSettings -> UiSettingsScreen(padding, tick)
                     }
                 }
@@ -366,6 +381,5 @@ private fun screenTitle(context: android.content.Context, screen: Screen): Strin
     is Screen.SoftwareGroup -> screen.title
     is Screen.Category -> screen.title
     Screen.ChatList -> "会话列表"
-    Screen.FeatureTest -> "功能测试"
     Screen.UiSettings -> "界面设置"
 })

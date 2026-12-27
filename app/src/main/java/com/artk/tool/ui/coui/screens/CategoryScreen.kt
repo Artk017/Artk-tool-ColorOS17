@@ -32,7 +32,6 @@ import com.artk.tool.ui.coui.ModeSelectRow
 import com.artk.tool.ui.coui.NavRow
 import com.artk.tool.ui.coui.NavState
 import com.artk.tool.ui.coui.RestartHintBar
-import com.artk.tool.ui.coui.runFeatureTest
 import com.artk.tool.ui.coui.Screen
 import com.itos.coui.icons.CouiIcons
 import com.artk.tool.ui.coui.ArtkIcons
@@ -131,7 +130,7 @@ fun CategoryScreen(
                                     icon = actionIcon,
                                     debugCode = com.artk.tool.ui.coui.DebugMarks.featureCode(feature.id),
                                     debugTag = com.artk.tool.ui.coui.DebugMarks.featureTag(feature),
-                                    onTestFeature = { runFeatureTest(context, feature) { tick.intValue++ } }
+                                    copyPath = "$title>${feature.title}"
                                 ) { onAction(context, feature, nav) }
                                 feature.isModeFeature -> {
                                     val mode = ModulePrefs.getMode(context, feature.id)
@@ -146,7 +145,7 @@ fun CategoryScreen(
                                         enabled = feature.implemented && isInstalled(feature),
                                         debugCode = com.artk.tool.ui.coui.DebugMarks.featureCode(feature.id),
                                         debugTag = com.artk.tool.ui.coui.DebugMarks.featureTag(feature),
-                                        onTestFeature = { runFeatureTest(context, feature) { tick.intValue++ } }
+                                        copyPath = "$title>${feature.title}"
                                     ) { selected ->
                                         ModulePrefs.setMode(context, feature.id, selected.toString())
                                         ScopeRestart.handleRegularAppChange(context, feature.scope)
@@ -157,7 +156,7 @@ fun CategoryScreen(
                                     FeatureSwitchRow(
                                         feature, tick,
                                         icon = if (feature.kind == FeatureKind.AD) adIcon else settingsIcon,
-                                        onTestFeature = { runFeatureTest(context, feature) { tick.intValue++ } }
+                                        copyPath = "$title>${feature.title}"
                                     )
                                 else -> NavRow(
                                     feature.title,
@@ -165,7 +164,7 @@ fun CategoryScreen(
                                     value = "暂不可用",
                                     debugCode = com.artk.tool.ui.coui.DebugMarks.featureCode(feature.id),
                                     debugTag = com.artk.tool.ui.coui.DebugMarks.featureTag(feature),
-                                    onTestFeature = { runFeatureTest(context, feature) { tick.intValue++ } }
+                                    copyPath = "$title>${feature.title}"
                                 ) { }
                             }
 

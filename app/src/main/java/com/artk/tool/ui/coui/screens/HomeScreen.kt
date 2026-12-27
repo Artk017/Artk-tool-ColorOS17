@@ -24,7 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.res.painterResource
 import com.artk.tool.BuildConfig
+import com.artk.tool.R
+import com.artk.tool.update.UpdateChecker
 import com.artk.tool.core.ModulePrefs
 import com.artk.tool.core.RunGate
 import com.artk.tool.ui.coui.ArtkIcons
@@ -32,6 +37,7 @@ import com.artk.tool.ui.coui.CouiDivider
 import com.artk.tool.ui.coui.CouiGroup
 import com.artk.tool.ui.coui.CouiPage
 import com.artk.tool.ui.coui.NavState
+import com.artk.tool.ui.coui.NavRow
 import com.artk.tool.ui.coui.SwitchRow
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Item
@@ -109,5 +115,22 @@ fun HomeScreen(padding: PaddingValues, nav: NavState, tick: MutableIntState) {
                 Text(text = com.artk.tool.ui.coui.L10n.of(LocalContext.current, "LSPosed 状态"), kind = CouiTextKind.ItemTitle, color = colors.title)
             }
         }
+
+        // 关于与支持从设置页移到主页：权限不满足时用户至少能看到项目入口
+        CouiGroup(title = "关于与支持") {
+            NavRow("GitHub 仓库", UpdateChecker.GITHUB_REPO,
+                painter = painterResource(R.drawable.ic_github)) {
+                openUrl(context, UpdateChecker.GITHUB_REPO)
+            }
+            CouiDivider()
+            NavRow("Gitee 仓库", UpdateChecker.GITEE_REPO,
+                painter = painterResource(R.drawable.ic_gitee)) {
+                openUrl(context, UpdateChecker.GITEE_REPO)
+            }
+        }
     }
+}
+
+private fun openUrl(context: android.content.Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }

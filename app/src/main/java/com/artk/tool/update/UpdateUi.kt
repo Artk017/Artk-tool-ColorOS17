@@ -4,10 +4,12 @@ import android.app.Activity
 import android.widget.Toast
 import com.artk.tool.BuildConfig
 import com.artk.tool.R
+import com.artk.tool.core.rs
 
 /**
  * 更新检查的界面层：后台线程取版本，回主线程弹窗。
- * 只展示一个源的日志（优先带 APK 的源），发现新版本时可直接应用内下载安装。
+ * 按设备时区走 Gitee / GitHub 其中一条路线，只展示该源的更新说明；
+ * 发现新版本时可直接应用内下载安装，下载失败会自动切到另一平台。
  */
 object UpdateUi {
 
@@ -16,7 +18,7 @@ object UpdateUi {
     fun checkAndShow(activity: Activity) {
         if (checking) return
         checking = true
-        Toast.makeText(activity, R.string.update_checking, Toast.LENGTH_SHORT).show()
+        Toast.makeText(activity, activity.rs(R.string.update_checking), Toast.LENGTH_SHORT).show()
 
         Thread {
             val releases = UpdateChecker.fetchAll()

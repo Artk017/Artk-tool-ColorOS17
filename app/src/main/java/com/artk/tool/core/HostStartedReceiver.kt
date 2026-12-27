@@ -7,7 +7,7 @@ import android.content.Intent
 /**
  * 接收宿主进程注入完成后的通知：
  *  1. [HookPrefs.ACTION_HOST_STARTED] —— 启动戳，用于收敛「待重启」状态；
- *  2. [HookPrefs.ACTION_PROBE_RESULT] —— 功能可用性探测结果，落盘给「功能测试」页展示。
+ *  2. [HookPrefs.ACTION_PROBE_RESULT] —— 功能可用性探测结果，落盘保存。
  *
  * RemotePreferences 对宿主进程是只读的，没法让 Hook 侧直接写，故统一走广播。
  */

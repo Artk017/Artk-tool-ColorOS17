@@ -1,4 +1,5 @@
 package com.artk.tool.update
+import com.artk.tool.core.rs
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -160,7 +161,7 @@ object ApkDownloader {
             }
             context.startActivity(intent)
         }.onFailure {
-            android.widget.Toast.makeText(context, R.string.update_install_fail, android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(context, context.rs(R.string.update_install_fail), android.widget.Toast.LENGTH_LONG).show()
         }
     }
 

@@ -18,6 +18,5 @@ class ArtkApp : Application() {
         ThemePrefs.applyNightMode(this)
         ModulePrefs.init(this)
         ChargeInfoController.init(this)
-        com.artk.tool.core.SystemUpdateTasks.register(this)
     }
 }

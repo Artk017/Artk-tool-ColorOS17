@@ -1,8 +1,29 @@
 {
   "schema": 1,
-  "exportedAt": "2026-12-25T03:58:55+08:00",
+  "exportedAt": "2026-12-27T10:43:52+08:00",
   "description": "Artk Tool Hook 点版本兼容性数据库",
   "versions": [
+    {
+      "_schema": 1,
+      "package": "com.android.launcher",
+      "versionName": "17.6.4",
+      "versionCode": 170060004,
+      "verifiedAt": "2026-12-27T10:43:07+08:00",
+      "source": "实机最近任务界面 + LSPosed 模块日志 + 静默探测 + jadx 全量反编译（PJZ110 / Android 17 / ColorOS V17）",
+      "note": "桌面从 17.5.5 升到 17.6.4 后混淆名整体重排：MemoryInfoManager 由默认包 dh6 变为 sj6，而 dh6 变成无关的图标 Function 类（只有 int a 字段），旧 Hook 按 dh6.d 找 boolean 字段失败，模块日志持续报「launcher_ram_in_recents 未生效：字段 d 未找到或类型不符」。语义未变：sj6.h() = updateMemoDisplaySwitch()，d = Settings.Secure.getInt(\"display_memory_information_recent_task\")==1 && m，m 因 first_api_level>34 恒 false；sj6.a(Context) 是静态单例；OplusClearAllPanelView.getIsMem() 返回 sj6.a(ctx).d，y(boolean) 在 d 为 true 时异步填充内存信息。反编译产物在 hooklab/reports/launcher_17.6.4/（忽略目录）。",
+      "features": {
+        "launcher_ram_in_recents": {
+          "status": "FIXED_FEATURE_BASED",
+          "hookPoint": "LauncherRamInfoHook.locate() 按签名特征从候选类 [sj6, dh6] 定位：static a(Context)→自身 + boolean d + 无参 void h()，探测与挂载共用；hook h()/构造器 after 强制 d=true，并 hook 未混淆的 getIsMem() 恒返回 true、面板构造后 postDelayed 主动调 y(true) 刷新。不再硬编码单个混淆名。",
+          "classes": [
+            "sj6",
+            "dh6",
+            "com.oplus.quickstep.views.OplusClearAllPanelView"
+          ],
+          "evidence": "2026-12-27 实机：重启 launcher 作用域后 LSPosed 日志无新增「未生效」WARN；静默探测 launcher_ram_in_recents|OK|sj6 + OplusClearAllPanelView.y；打开最近任务界面 uiautomator dump 出现「一键清理, 总共16.0 GB + 12.0 GB，17.3 GB可用」与「17.3 GB 可用 | 16.0+12.0 GB」。"
+        }
+      }
+    },
     {
       "_schema": 1,
       "package": "com.android.packageinstaller",
@@ -605,6 +626,30 @@
           ],
           "evidence": "hooklab/reports/wx_apktool/smali_classes17/com/tencent/mm/ui/chatting/viewitems/mg.smali 的 m0 方法（3430 起）：3715-3770 在行数>5 时 ig.e.setMaxLines(5-…)、ig.f.setVisibility(VISIBLE)+setText(0x7f100987 string/m79=「全文」)+setClickable(true)、ig.g gravity=0x30；否则 ig.f GONE、gravity 保持 0x10。aapt2 资源表确认 string/m79=「全文」、string/b6p=「查看全文」；smali_classes18/rm/g.smali 引用 @string/chatting_view_full_text。踩坑：mg 有 j0/k0/l0/m0 四个同签名方法（1629/2522/2782/3430），只挂 firstOrNull 会命中 j0 而无效，00:00:58 实机日志证实；改为按签名全挂后 00:02:42 实机日志『wechat_show_full_message 已 hook mg 的 4/4 个绑定方法 (j0, k0, l0, m0)』、『探测 2 项，可用 2 项』",
           "action": "待用户实测：在聊天里查看/发送超过 5 行的长文本，确认直接显示完整内容、不再出现「全文」按钮"
+        }
+      }
+    },
+    {
+      "_schema": 1,
+      "package": "com.tencent.mobileqq",
+      "versionName": "9.5.0",
+      "versionCode": 17430,
+      "verifiedAt": "2026-12-27T10:20:43+08:00",
+      "source": "实机保存 GIF 收藏表情验证 + jadx 单类反编译（PJZ110 / Android 17 / ColorOS V17）",
+      "note": "本次修复「保存收藏表情到相册」的两个问题：①提示「表情原图不可用」②GIF 存下来变成 PNG。根因是 BaseFavoriteEmoticonInfo 的 path 是 QQ 缓存文件（VasExtensionDownloader.getLocalFile 直接 new File(path) 判断），GIF 原图缓存未落地时该路径无效；缓存也可能是静态 PNG 缩略图；分享面板入口在找不到本地文件时用 saveBitmap 把 Bitmap 压成 PNG。url 字段是动态图原图地址（getBigImageURL 返回它，VasExtensionDownloader.downloadDynamicImage/downloadFavoriteImage 在 path 不存在时用 url 下载到 path）。修复按「本地 GIF 缓存 → url 下载原图 → 其它本地文件 → 静态预览兜底」顺序取源，并按文件头嗅探真实格式后原字节写入 MediaStore。反编译证据：hooklab/reports/single/com_tencent_mobileqq_emoticonview_BaseFavoriteEmoticonInfo.java、..._FavoriteEmoticonInfo.java、com_tencent_mobileqq_transfile_VasExtensionDownloader.java、..._Constant.java。",
+      "features": {
+        "qq_save_favorite_emoticon": {
+          "status": "FIXED_FEATURE_BASED",
+          "hookPoint": "三处入口共用一个开关：①UniPopupPresets.a() 返回的 s 模板追加 c(\"save\",\"保存\",...) 并用 Proxy 包装 Function2 回调；②FavEmosmManageActivity 底栏加「保存到本地」批量按钮；③SharePanelSceneData.a() 追加 AppendActionItem + ShareActionViewModel.u2 拦截。①②的 FavoriteEmoticonInfo 走 SaveFavoriteEmoticonHook.resolveSource()：path 有效且文件头是 GIF 直接用，否则按 url 字段/getBigImageURL() 下载原图到 cacheDir，再按文件头（GIF89a/PNG/JPEG/WEBP/BMP）决定扩展名与 MIME 原字节复制进 Pictures/QQ收藏表情。③「表情详情/分享至」场景的 SharePanelParam 不含图片数据（d=\"emote_detail\"、w() 预览 Bitmap 为空、宿主走 UNKNOWN 分支），改为遍历当前 Activity View 树找 URLDrawable，取其 protocol_vas_extension_image://<business>/<path> 的 file 段作为 QQ 缓存原图（必须用宿主 ClassLoader 加载 mqq.app.Foreground），并保留 findImageFile/findImageUrl/Bitmap 兜底。",
+          "classes": [
+            "com.tencent.mobileqq.emoticonview.BaseFavoriteEmoticonInfo",
+            "com.tencent.mobileqq.emoticonview.FavoriteEmoticonInfo",
+            "com.tencent.mobileqq.transfile.VasExtensionDownloader",
+            "com.tencent.qqnt.emotion.widget.UniPopupPresets",
+            "com.tencent.qqnt.emotion.widget.s",
+            "com.tencent.mobileqq.sharepanel.action.ShareActionViewModel"
+          ],
+          "evidence": "2026-12-27 实机：长按 GIF 收藏表情点「保存」后，Pictures/QQ收藏表情/ 生成 QQ_收藏表情_1798338011070.gif（703451 B），文件头 47 49 46 38 39 61 = GIF89a，MediaStore 记录 mime_type=image/gif；分享面板入口经 URLDrawable 取源改造后由用户实测确认保存成功。注：验证期间 logcat 主缓冲在该设备只保留约十几秒，诊断需落盘或即时读取。"
         }
       }
     },

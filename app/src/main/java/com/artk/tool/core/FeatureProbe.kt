@@ -19,7 +19,7 @@ import java.lang.reflect.Modifier
  * 结果如何回传：
  *   宿主注入时（[com.artk.tool.entry.ArtkEntry.onPackageLoaded]）执行探测，汇总成
  *   `id=OK|MISS:原因` 的多行文本，通过广播 [HookPrefs.ACTION_PROBE_RESULT] 发给 app，
- *   app 侧落盘后由「功能测试」页展示。
+ *   app 侧落盘后供宿主状态查询使用。
  *
  * 版本自适应策略：
  *   每个功能的探测规则都写成「候选类名列表 + 方法签名校验」，与各 Hook 的定位逻辑同源。
@@ -376,9 +376,10 @@ object FeatureProbe {
 
         // ---------------- 桌面 ----------------
         "launcher_ram_in_recents" -> {
-            val dh6 = classOrNull(cl, "dh6")
-            val panel = classOrNull(cl, "com.oplus.quickstep.views.OplusClearAllPanelView")
-            if (dh6 == null) miss(feature.id, "MemoryInfoManager(dh6) 不存在")
+            // 与 Hook 主路径共用签名特征定位（17.6.4 起 MemoryInfoManager 由 dh6 变为 sj6）
+            val located = com.artk.tool.hook.launcher.LauncherRamInfoHook.locate(cl)
+            val panel = classOrNull(cl, com.artk.tool.hook.launcher.LauncherRamInfoHook.PANEL_VIEW)
+            if (located == null) miss(feature.id, "MemoryInfoManager 签名特征未命中")
             else if (panel == null) miss(feature.id, "OplusClearAllPanelView 不存在")
             else {
                 val refresh = panel.declaredMethods.firstOrNull {
@@ -386,7 +387,7 @@ object FeatureProbe {
                         it.parameterTypes[0] == java.lang.Boolean.TYPE
                 }
                 if (refresh == null) miss(feature.id, "内存刷新入口 y(Z) 未命中")
-                else ok(feature.id, "dh6 + ${panel.simpleName}.${refresh.name}")
+                else ok(feature.id, "${located.clazz.name} + ${panel.simpleName}.${refresh.name}")
             }
         }
 

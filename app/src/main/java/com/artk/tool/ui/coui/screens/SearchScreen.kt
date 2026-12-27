@@ -20,7 +20,6 @@ import com.artk.tool.ui.coui.FeatureSwitchRow
 import com.artk.tool.ui.coui.NavRow
 import com.artk.tool.ui.coui.NavState
 import com.artk.tool.ui.coui.Screen
-import com.artk.tool.ui.coui.runFeatureTest
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Group
 import com.itos.coui.layout.Item
@@ -94,13 +93,13 @@ fun SearchScreen(padding: PaddingValues, nav: NavState, tick: MutableIntState) {
                             tick = tick,
                             icon = rowIcon,
                             summary = summary,
-                            onTestFeature = { runFeatureTest(context, feature) { tick.intValue++ } }
+                            copyPath = "${section.title}>${feature.title}"
                         )
                     } else {
                         NavRow(feature.title, summary, icon = resultIcon,
                             debugCode = DebugMarks.featureCode(feature.id),
                             debugTag = DebugMarks.featureTag(feature),
-                            onTestFeature = { runFeatureTest(context, feature) { tick.intValue++ } },
+                            copyPath = "${section.title}>${feature.title}",
                             onClick = { nav.open(Screen.Category(section.title)) })
                     }
                 }

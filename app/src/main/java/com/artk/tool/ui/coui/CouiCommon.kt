@@ -56,7 +56,6 @@ import com.artk.tool.core.Feature
 import com.artk.tool.core.ModulePrefs
 import com.artk.tool.core.ScopeRestart
 import com.artk.tool.core.FeatureControllerDispatch
-import com.artk.tool.core.ProbeRunner
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
@@ -74,7 +73,6 @@ sealed interface Screen {
     data class SoftwareGroup(val title: String) : Screen
     data class Category(val title: String) : Screen
     data object ChatList : Screen
-    data object FeatureTest : Screen
     data object UiSettings : Screen
 }
 
@@ -85,7 +83,6 @@ fun Screen.saveKey(): String = when (this) {
     Screen.Search -> "search"
     Screen.Settings -> "settings"
     Screen.ChatList -> "chatlist"
-    Screen.FeatureTest -> "featuretest"
     Screen.UiSettings -> "uisettings"
     is Screen.SoftwareGroup -> "softwaregroup:${title}"
     is Screen.Category -> "category:${title}"
@@ -101,7 +98,6 @@ fun screenFromKey(key: String): Screen? {
         "search" -> Screen.Search
         "settings" -> Screen.Settings
         "chatlist" -> Screen.ChatList
-        "featuretest" -> Screen.FeatureTest
         "uisettings" -> Screen.UiSettings
         "softwaregroup" -> Screen.SoftwareGroup(arg)
         "category" -> Screen.Category(arg)
@@ -225,8 +221,8 @@ fun NavRow(
     debugTag: String? = null,
     /** 可选长按动作（如搜索结果长按跳到所属分类）。 */
     onLongClick: (() -> Unit)? = null,
-    /** 有值时长按显示「复制名称 / 测试功能」菜单。 */
-    onTestFeature: (() -> Unit)? = null,
+    /** 有值时长按直接复制「分类>功能名」完整路径。 */
+    copyPath: String? = null,
     onClick: () -> Unit
 ) {
     val colors = CouiPageDefaults.themeColors()
@@ -235,24 +231,13 @@ fun NavRow(
         if (c != "R??") c else DebugMarks.miscCode(title)
     }
     val fullTag = debugTag ?: "artk:$code:$title"
-    var actionMenuOpen by remember(title) { mutableStateOf(false) }
-    var anchorRight by remember { mutableStateOf(0f) }
-    var anchorBottom by remember { mutableStateOf(0f) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val gapPx = with(density) { 8.dp.toPx() }.toInt()
-    val menuPosition = remember(anchorRight, anchorBottom, gapPx) {
-        RightAlignedMenuPosition(anchorRight, anchorBottom, gapPx)
-    }
-    Box(Modifier.onGloballyPositioned { coords ->
-        val p = coords.localToWindow(androidx.compose.ui.geometry.Offset.Zero)
-        anchorRight = p.x + coords.size.width
-        anchorBottom = p.y + coords.size.height
-    }) {
+    val context = LocalContext.current
+    Box {
         Item(
             modifier = when {
-                onTestFeature != null -> Modifier.combinedClickable(
+                copyPath != null -> Modifier.combinedClickable(
                     onClick = { if (enabled) onClick() },
-                    onLongClick = { actionMenuOpen = true }
+                    onLongClick = { copyFeaturePath(context, copyPath) }
                 )
                 onLongClick != null -> Modifier.combinedClickable(
                     onClick = { if (enabled) onClick() },
@@ -261,7 +246,7 @@ fun NavRow(
                 else -> Modifier
             },
             enabled = enabled,
-            onClick = if (enabled && onLongClick == null && onTestFeature == null) onClick else null,
+            onClick = if (enabled && onLongClick == null && copyPath == null) onClick else null,
             icon = when {
                 painter != null -> { { Image(painter, null, Modifier.size(22.dp)) } }
                 imageBitmap != null -> { {
@@ -287,16 +272,6 @@ fun NavRow(
                 modifier = Modifier.tag(fullTag),
                 kind = CouiTextKind.ItemTitle,
                 color = if (enabled) colors.title else colors.disabled)
-        }
-        if (onTestFeature != null) {
-            FeatureActionPopup(
-                title = title,
-                expanded = actionMenuOpen,
-                anchorRight = anchorRight,
-                anchorBottom = anchorBottom,
-                onDismiss = { actionMenuOpen = false },
-                onTest = { actionMenuOpen = false; onTestFeature() }
-            )
         }
     }
 }
@@ -324,89 +299,11 @@ class RightAlignedMenuPosition(
     }
 }
 
-@Composable
-private fun FeatureActionPopup(
-    title: String,
-    expanded: Boolean,
-    anchorRight: Float,
-    anchorBottom: Float,
-    onDismiss: () -> Unit,
-    onTest: () -> Unit
-) {
-    var render by remember(title) { mutableStateOf(false) }
-    LaunchedEffect(expanded) {
-        if (expanded) render = true else {
-            delay(160)
-            render = false
-        }
-    }
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val gapPx = with(density) { 8.dp.toPx() }.toInt()
-    val position = remember(anchorRight, anchorBottom, gapPx) {
-        RightAlignedMenuPosition(anchorRight, anchorBottom, gapPx)
-    }
-    val context = LocalContext.current
-    val colors = CouiPageDefaults.themeColors()
-    if (render) {
-        androidx.compose.ui.window.Popup(
-            popupPositionProvider = position,
-            onDismissRequest = onDismiss,
-            properties = androidx.compose.ui.window.PopupProperties(focusable = true)
-        ) {
-            AnimatedVisibility(
-                visible = expanded,
-                enter = CouiMotion.CenterEnter,
-                exit = CouiMotion.CenterExit
-            ) {
-                Column(
-                    Modifier.width(192.dp)
-                        .shadow(8.dp, CouiPageDefaults.shape)
-                        .clip(CouiPageDefaults.shape)
-                        .background(com.itos.coui.theme.CouiTheme.colorScheme.menuSurface)
-                        .padding(vertical = 4.dp)
-                ) {
-                    FeatureActionItem("复制名称", ArtkIcons.Copy) {
-                        val clipboard = context.getSystemService(ClipboardManager::class.java)
-                        clipboard?.setPrimaryClip(ClipData.newPlainText("功能名称", title))
-                        Toast.makeText(context, "已复制：$title", Toast.LENGTH_SHORT).show()
-                        onDismiss()
-                    }
-                    FeatureActionItem("测试功能", ArtkIcons.Scan) { onTest() }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FeatureActionItem(label: String, icon: ImageVector, onClick: () -> Unit) {
-    val colors = CouiPageDefaults.themeColors()
-    Row(
-        Modifier.fillMaxWidth()
-            .height(44.dp)
-            .combinedClickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = colors.accent)
-        Spacer(Modifier.size(10.dp))
-        Text(text = com.artk.tool.ui.coui.L10n.of(LocalContext.current, label), kind = CouiTextKind.ItemTitle, color = colors.title)
-    }
-}
-
-/** 从功能行上下文菜单启动单项 Hook 点检测，并把结果回调到主线程。 */
-fun runFeatureTest(context: android.content.Context, feature: Feature, onFinished: () -> Unit = {}) {
-    if (!ProbeRunner.canDetect(context)) {
-        Toast.makeText(context, "需要 root 权限才能测试 Hook 点", Toast.LENGTH_SHORT).show()
-        return
-    }
-    Toast.makeText(context, "正在测试：${feature.title}", Toast.LENGTH_SHORT).show()
-    ProbeRunner.testFeature(context, feature) { message ->
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-            onFinished()
-        }
-    }
+/** 长按功能名称：直接复制「分类>功能名」完整路径，不再弹选择菜单。 */
+private fun copyFeaturePath(context: android.content.Context, path: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java)
+    clipboard?.setPrimaryClip(ClipData.newPlainText("功能路径", path))
+    Toast.makeText(context, "已复制：$path", Toast.LENGTH_SHORT).show()
 }
 
 @Composable
@@ -421,14 +318,14 @@ fun ModeSelectRow(
     /** Debug 代号，由分类页传功能代号；留空按标题散列。 */
     debugCode: String? = null,
     debugTag: String? = null,
-    onTestFeature: (() -> Unit)? = null,
+    copyPath: String? = null,
     onSelected: (Int) -> Unit
 ) {
+    val context = LocalContext.current
     val colors = CouiPageDefaults.themeColors()
     val code = debugCode ?: DebugMarks.miscCode(title)
     val fullTag = debugTag ?: "artk:$code:$title"
     var expanded by remember { mutableStateOf(false) }
-    var actionMenuOpen by remember(title) { mutableStateOf(false) }
     var render by remember { mutableStateOf(false) }
     // 展开时立即挂载 Popup；关闭时先播退场动画，结束后再卸载
     LaunchedEffect(expanded) {
@@ -450,12 +347,12 @@ fun ModeSelectRow(
         anchorBottom = p.y + coords.size.height
     }) {
         Item(
-            modifier = if (onTestFeature != null) Modifier.combinedClickable(
+            modifier = if (copyPath != null) Modifier.combinedClickable(
                 onClick = { if (enabled) expanded = true },
-                onLongClick = { actionMenuOpen = true }
+                onLongClick = { copyFeaturePath(context, copyPath) }
             ) else Modifier,
             enabled = enabled,
-            onClick = if (enabled && onTestFeature == null) { { expanded = true } } else null,
+            onClick = if (enabled && copyPath == null) { { expanded = true } } else null,
             icon = when {
                 imageBitmap != null -> { { Image(imageBitmap, null, Modifier.size(22.dp).alpha(if (enabled) 1f else 0.4f)) } }
                 icon != null -> { { androidx.compose.material3.Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) colors.accent else colors.disabled) } }
@@ -532,16 +429,6 @@ fun ModeSelectRow(
                 }
             }
         }
-        if (onTestFeature != null) {
-            FeatureActionPopup(
-                title = title,
-                expanded = actionMenuOpen,
-                anchorRight = anchorRight,
-                anchorBottom = anchorBottom,
-                onDismiss = { actionMenuOpen = false },
-                onTest = { actionMenuOpen = false; onTestFeature() }
-            )
-        }
     }
 }
 
@@ -566,20 +453,13 @@ fun FeatureSwitchRow(
     icon: ImageVector? = null,
     /** 覆盖默认说明（搜索页用来带上所属分类）。 */
     summary: String? = null,
-    onTestFeature: (() -> Unit)? = null
+    copyPath: String? = null
 ) {
     val context = LocalContext.current
     // 读 tick 让写入后重算
     @Suppress("UNUSED_VARIABLE") val revision = tick.intValue
     val checked = ModulePrefs.isEnabled(context, feature.id)
-    var actionMenuOpen by remember(feature.id) { mutableStateOf(false) }
-    var anchorRight by remember { mutableStateOf(0f) }
-    var anchorBottom by remember { mutableStateOf(0f) }
-    Box(Modifier.onGloballyPositioned { coords ->
-        val p = coords.localToWindow(androidx.compose.ui.geometry.Offset.Zero)
-        anchorRight = p.x + coords.size.width
-        anchorBottom = p.y + coords.size.height
-    }) {
+    Box {
         SwitchRow(
             title = feature.title,
             summary = summary ?: if (feature.implemented || feature.forceInteractive) feature.summary else "待开发 · 暂不可用",
@@ -588,7 +468,7 @@ fun FeatureSwitchRow(
             icon = icon,
             debugCode = DebugMarks.featureCode(feature.id),
             debugTag = DebugMarks.featureTag(feature),
-            onLongClick = if (onTestFeature != null) {{ actionMenuOpen = true }} else null,
+            onLongClick = if (copyPath != null) { { copyFeaturePath(context, copyPath) } } else null,
             onCheckedChange = { on ->
                 ModulePrefs.setEnabled(context, feature.id, on)
                 // 免注入功能必须走对应 controller 才会真正生效（如 pm revoke/grant 关通知）；
@@ -598,16 +478,6 @@ fun FeatureSwitchRow(
                 tick.intValue++
             }
         )
-        if (onTestFeature != null) {
-            FeatureActionPopup(
-                title = feature.title,
-                expanded = actionMenuOpen,
-                anchorRight = anchorRight,
-                anchorBottom = anchorBottom,
-                onDismiss = { actionMenuOpen = false },
-                onTest = { actionMenuOpen = false; onTestFeature() }
-            )
-        }
     }
 }
 

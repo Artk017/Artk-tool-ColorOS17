@@ -1,6 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// 发布签名凭据只放本地被忽略的 hooklab/cache/，不入库；缺失时回退 debug 签名保证可构建
+val releaseSigningFile = rootProject.file("hooklab/cache/release_signing.properties")
+val releaseSigning = Properties().apply {
+    if (releaseSigningFile.exists()) releaseSigningFile.inputStream().use { load(it) }
 }
 
 android {
@@ -15,8 +23,8 @@ android {
         // COUI-Kit 要求 API 31+；本模块只面向 ColorOS 17，不再兼容更低系统
         minSdk = 31
         targetSdk = 37
-        versionCode = 21
-        versionName = "0.7.4"
+        versionCode = 22
+        versionName = "1.0.0"
     }
 
     buildFeatures {
@@ -24,12 +32,30 @@ android {
         compose = true
     }
 
+    signingConfigs {
+        if (releaseSigningFile.exists()) {
+            create("artkRelease") {
+                storeFile = file(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
         }
         release {
-            isMinifyEnabled = false
+            // 发布版：R8 全量混淆 + 字符串封装（seal_strings.py），资源缩减必须关闭
+            isMinifyEnabled = true
+            isShrinkResources = false
+            signingConfig = if (releaseSigningFile.exists()) {
+                signingConfigs.getByName("artkRelease")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

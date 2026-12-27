@@ -1,7 +1,7 @@
 # Android Artk Tool
 
 An LSPosed module for **ColorOS / OPlus** devices (OPPO, OnePlus, Realme).
-Requires a rooted device with LSPosed installed. Current version: **0.7.4**.
+Requires a rooted device with LSPosed installed. Current version: **1.0.0**.
 
 ![Interface preview](docs/preview-en.png)
 
@@ -40,8 +40,8 @@ Config Management exports and imports all switches and appearance settings.
 
 | Platform | URL |
 |---|---|
-| GitHub | https://github.com/Artk017/Android-Artk-tool |
-| Gitee (China) | https://gitee.com/artk01337/android-artk-tool |
+| GitHub | https://github.com/Artk017/Artk-tool-ColorOS17 |
+| Gitee (China) | https://gitee.com/artk01337/artk-tool-color-os17 |
 
 Settings → Check for updates queries both platforms and notifies you when either has a newer release.
 

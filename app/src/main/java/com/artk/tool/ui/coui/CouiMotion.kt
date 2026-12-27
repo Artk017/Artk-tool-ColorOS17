@@ -136,6 +136,11 @@ object CouiMotion {
                 slideInHorizontally(move) { if (g.fromRight) it else -it } togetherWith ExitTransition.None
             else ->
                 EnterTransition.None togetherWith slideOutHorizontally(move) { if (g.fromRight) it else -it }
+        }.also { transform ->
+            // Pop 时移动的是「旧页」，必须让旧页盖在静止的新页之上；
+            // AnimatedContent 默认把 target content 放在上层，否则新页的不透明底色
+            // 会立刻遮住旧页的滑出，看起来像退出完全没有动画。
+            if (!g.enteringMoves && !g.crossFade) transform.targetContentZIndex = -1f
         }
     }
 

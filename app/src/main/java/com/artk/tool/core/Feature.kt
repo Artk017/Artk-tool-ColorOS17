@@ -33,7 +33,7 @@ enum class ScopeProcess(val packageName: String, val label: String) {
     LAUNCHER("com.android.launcher", "桌面"),
     TELEGRAM("org.telegram.messenger", "Telegram"),
     GALLERY("com.coloros.gallery3d", "相册"),
-    QQ("com.tencent.mobileqq", "QQ"),
+    QQ_SCOPE("com.tencent.mobileqq", "QQ"),
     WECHAT("com.tencent.mm", "微信"),
     // 待开发功能的作用域（只渲染开关，尚未实现 Hook）
     FANQIE_NOVEL("com.dragon.read", "番茄小说");

@@ -13,7 +13,7 @@ import com.artk.tool.core.ScopeProcess.LAUNCHER
 import com.artk.tool.core.ScopeProcess.MARKET
 import com.artk.tool.core.ScopeProcess.PACKAGE_INSTALLER
 import com.artk.tool.core.ScopeProcess.GALLERY
-import com.artk.tool.core.ScopeProcess.QQ
+import com.artk.tool.core.ScopeProcess.QQ_SCOPE
 import com.artk.tool.core.ScopeProcess.WECHAT
 import com.artk.tool.core.ScopeProcess.SETTINGS
 import com.artk.tool.core.ScopeProcess.SYSTEM_SERVER
@@ -309,7 +309,7 @@ object FeatureCatalog {
                     id = com.artk.tool.hook.launcher.LauncherRamInfoHook.FEATURE_ID,
                     title = "显示最近任务可用内存",
                     summary = "绕开出厂版本限制，在最近任务界面显示可用内存",
-                    hookPoint = "MemoryInfoManager(dh6).h()V after 强制 d=true（m 被 first_api_level>34 强制 false 导致原永不显示）",
+                    hookPoint = "MemoryInfoManager 按签名特征定位（17.6.4 为 sj6，旧版 dh6）：h()V / 构造器 after 强制 d=true；再 hook getIsMem() 恒返回 true 并主动调 y(true) 刷新（m 被 first_api_level>34 强制 false 导致原永不显示）",
                     scope = LAUNCHER,
                     feasibility = READY,
                     verified = true,
@@ -409,7 +409,7 @@ object FeatureCatalog {
                     title = "保存收藏表情到相册",
                     summary = "长按收藏表情后可直接保存原图到本地相册",
                     hookPoint = "Hook UniPopupPresets.a(x,...) 返回的 s 模板配置：往 List<c> 按钮追加 c(\"save\",\"保存\",…)，用动态代理包装 Function2 回调处理 save；气泡与按钮样式完全由 QQ 自己的 UniPopupHelper 渲染",
-                    scope = QQ,
+                    scope = QQ_SCOPE,
                     feasibility = READY,
                     verified = true,
                     implemented = true
@@ -419,7 +419,7 @@ object FeatureCatalog {
                     title = "保存选中的收藏表情",
                     summary = "管理页底栏批量保存已勾选的表情到相册",
                     hookPoint = "Hook FavEmosmManageActivity.doOnCreate after：往编辑模式底栏 R.id.bum 追加同款 ImageView，点击后遍历 com.tencent.mobileqq.emosm.o (BaseAdapter) 的 isChecked 项，按 path 批量写 MediaStore",
-                    scope = QQ,
+                    scope = QQ_SCOPE,
                     feasibility = READY,
                     verified = true,
                     implemented = true
@@ -567,7 +567,7 @@ object FeatureCatalog {
             targetPackage = "org.telegram.messenger",
             // 「读取会话列表」是工具型入口（顶部按钮读本地 cache4.db），
             // 不是需要开关的 Hook 功能，因此不放进功能列表，避免与按钮重复造成困惑。
-            // ChatListHook 仍保留在代码中，供功能测试页的协议路径探测使用。
+            // ChatListHook 仍保留在代码中，供 Telegram 分类页的会话列表工具入口使用。
             features = listOf(
                 Feature(
                     id = com.artk.tool.hook.telegram.TelegramSpeedBoostHook.FEATURE_ID,

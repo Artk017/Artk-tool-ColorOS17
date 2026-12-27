@@ -20,11 +20,8 @@
     <string name="s_123ca067f1">不顯示「允許安裝應用吗？」彈窗，直接安裝</string>
     <string name="s_1324e4e45b">已授權</string>
     <string name="s_13f14f05dd">未找到相關功能，換個關键词試試</string>
-    <string name="s_13fac48fcf">P09 功能測試</string>
     <string name="s_15270e4683">UpdateListAdapter/ExpUpdateListAdapter.ބ(List) before → 展開標记置 true</string>
-    <string name="s_157db21e1d">DEX 優化</string>
     <string name="s_1625d817de">ApkInfo.&lt;init&gt; / SourceInfo.&lt;init&gt; after 緩存 + ApkInfoView.loadApkInfo after 插卡片</string>
-    <string name="s_16b1203c13">靜態 DEX 掃描</string>
     <string name="s_17ffc3dcbe">LSPosed 狀態</string>
     <string name="s_184e98a234">搜索頁不再顯示人氣热搜、精品推薦、热门APP合集、大家正在搜，并隱藏「無更多內容」</string>
     <string name="s_18c63459a2">默認</string>
@@ -42,14 +39,12 @@
     <string name="s_24b60ba3db">dl3.k85.h(JJ) 下載進度回调 → 廣播 → App 通知欄常驻進度</string>
     <string name="s_265f273cf1">天氣</string>
     <string name="s_284a98fa89">運行日志</string>
-    <string name="s_28ce45a457">需要 root 權限才能測試 Hook 點</string>
     <string name="s_28d20e6417">保存收藏表情到相冊</string>
     <string name="s_28f600ae3c">軟件商店</string>
     <string name="s_2b8b87b9c8">SimpleHotsContainer.onFinishInflate() 後整塊 setVisibility(GONE)</string>
     <string name="s_2b98223042">主題風格</string>
     <string name="s_2c0c6c20af">快充時顯示紫色電池圖標</string>
     <string name="s_2c6127000d">更新與工具</string>
-    <string name="s_2c8796812d">尚無結果。批量掃描會先檢查所有目標包的 DEX，再向當前運行的宿主進程請求運行時補充。</string>
     <string name="s_2ebcd995d0">結果報告</string>
     <string name="s_2f586bd4b8">實時預覽</string>
     <string name="s_325e2dd34b">充電顯示</string>
@@ -58,25 +53,20 @@
     <string name="s_351cb1f8ff">靜音</string>
     <string name="s_3623e450b4">開啟開發者模式後不再顯示「開發者選項」常驻通知</string>
     <string name="s_37485a762c">臨近響鈴時顯示鬧鐘圖標</string>
-    <string name="s_3837e752df">優化完成</string>
     <string name="s_383cc43c4e">已靜音</string>
     <string name="s_38e01c2804">點狀態欄回到列表頂部，可選三种触發模式</string>
-    <string name="s_3904229b67">逐包重新编译，并強制停止成功優化的宿主應用以重新注入</string>
     <string name="s_3906aec532">› 宿主應用（點擊展開）</string>
     <string name="s_3935809415">Artk Tool 圖標</string>
     <string name="s_39e6f6d0a5">P10 界面設置</string>
     <string name="s_3d47347552">P08 運行日志</string>
     <string name="s_f20c285089">AppDetail 跳轉判定 → 恆返回 9（跳過驗證、不跳轉）。安裝器 17.0.1 為 x5.a(Context)，舊版為 m1.c 的 static int(Context,String)</string>
     <string name="s_42dfccdda4">SearchHomeCardAdapterPresenter 剔除 5001(按標題)/100004/100203；FooterLoadingView.showNoMoreRoot 短路</string>
-    <string name="s_44a4147c82">優化進度</string>
     <string name="s_464c798db0">標紅狀態欄時鐘的「1」</string>
     <string name="s_484c3da92f">P04 設置</string>
     <string name="s_4870d4314d">P06 分類詳情</string>
     <string name="s_48d0a09bdd">淺色</string>
     <string name="s_495036a840">一键開關瀏覽器簡潔模式</string>
     <string name="s_49b5575a6f">音量面板的音量條上顯示當前百分比（非控制中心），位置跟隨填充</string>
-    <string name="s_49dbd2b6e9">復制探測報告</string>
-    <string name="s_4c8c6e65c2">批量優化目標應用</string>
     <string name="s_4db42753a9">允許安裝低於當前版本的軟件</string>
     <string name="s_4e133a5e7d">界面與功能代號</string>
     <string name="s_4fa30feaaa">尚未掃描</string>
@@ -109,7 +99,6 @@
     <string name="s_671273e1a0">讀取并查看會話列表</string>
     <string name="s_67268e4ac2">聲音與音量</string>
     <string name="s_67604a9274">分組入口</string>
-    <string name="s_683a04c419">測試功能</string>
     <string name="s_6a51b6890f">重啟作用域</string>
     <string name="s_6ae7b30166">最近刪除中點選徹底刪除後可立即確認</string>
     <string name="s_6bdab6fbee">重復鬧鐘不再長期占用狀態欄，仅在響鈴前指定小時數才顯示圖標</string>
@@ -118,7 +107,6 @@
     <string name="s_6e48e4e280">無法寫入所選文件</string>
     <string name="s_6e9dbbd31c">移除啟動頁應用推薦</string>
     <string name="s_6f857ff71a">發灰/塌陷</string>
-    <string name="s_6fba8eb61c">批量 Hook 掃描</string>
     <string name="s_6fd6c5e69a">移除首頁搜索欄滚動热词與搜索頁搜索框下方推薦词</string>
     <string name="s_70d9da7408">啟用瀏覽器簡潔模式</string>
     <string name="s_70eeca5ec2">系統交互</string>
@@ -136,7 +124,6 @@
     <string name="s_7baf47953f">任務進度</string>
     <string name="s_7be5996306">進入更新頁自動展開全部可更新應用</string>
     <string name="s_7c102da2a0">舒緩</string>
-    <string name="s_7d7c3e446c">優化中</string>
     <string name="s_7e51ee915e">藍牿未連接時不再常驻狀態欄圖標</string>
     <string name="s_7f35c93a7a">移除徹底刪除倒計時</string>
     <string name="s_7f830ac4f8">允許降級安裝</string>
@@ -147,7 +134,6 @@
     <string name="s_838a6bdd99">已靜音（重啟 Telegram 後生效）</string>
     <string name="s_845e76b192">顯示充電信息通知</string>
     <string name="s_852447a95d">已讀（需重啟 TG）</string>
-    <string name="s_855bc10140">開始優化</string>
     <string name="s_85b84ccd75">充電時常驻通知顯示電压、電流、功率、電量與温度，鎖屏可見</string>
     <string name="s_86143b52f0">安裝界面展示包名、版本、簽名等完整信息</string>
     <string name="s_86a8113b11">需重啟</string>
@@ -172,7 +158,6 @@
     <string name="s_9df7f05fa7">NoticeDataUtils.createAdData 短路 TYPE_SDK_ADS 頁；OPPOFeedAdItemCreator.create 返回 null</string>
     <string name="s_a0526e72f8">導出配置</string>
     <string name="s_a0aad85d45">控制中心進度條顯示百分比</string>
-    <string name="s_a11f06fc93">靜態定位 Hook 點</string>
     <string name="s_a19c3bb4aa">響鈴前 6 小時</string>
     <string name="s_a21705bc5f">顯示最近任務可用內存</string>
     <string name="s_a36e23464b">選擇重啟方式</string>
@@ -180,7 +165,6 @@
     <string name="s_a5230ad612">可寫</string>
     <string name="s_a598638319">配置已導出</string>
     <string name="s_a613e956b2">模塊總開關</string>
-    <string name="s_a711a45768">復制名稱</string>
     <string name="s_a816d284cf">移除頻道廣告</string>
     <string name="s_a81935a6be">會話操作</string>
     <string name="s_aa2129fb29">控制中心亮度/音量滑動條上顯示當前百分比，位置跟隨填充</string>
@@ -203,14 +187,12 @@
     <string name="s_b8789d743e">需重啟 TG</string>
     <string name="s_b87e250191">會話列表</string>
     <string name="s_b88b3b6832">隱藏未連接的藍牙圖標</string>
-    <string name="s_b8d14eaf29">復制當前探測報告，便於定位未命中的 Hook 點</string>
     <string name="s_ba0b77c886">進入頻道</string>
     <string name="s_ba495026bd">關於與支持</string>
     <string name="s_ba64ca649e">檢測結果概覽</string>
     <string name="s_bba31ff209">移除搜索頁輸入欄快捷項</string>
     <string name="s_bccf27416f">移除更新下載頁推薦</string>
     <string name="s_bd6de23a83">番茄小說</string>
-    <string name="s_bea6ae5786">需要 root 權限才能掃描目標應用 DEX</string>
     <string name="s_c0c122a0c2">運行時補充</string>
     <string name="s_c101f056b5">繞過下載速度限制</string>
     <string name="s_c15415d340">無法讀取所選文件</string>
@@ -292,4 +274,5 @@
     <string name="s_9c44b9079c">重啟會強制停止全部待重啟作用域；軟重啟會重啟系統框架，保留系統應用更新</string>
     <string name="s_12ab5ff0b4">三层接管：VipInfoModel 全部构造器 before 改 expireTime/leftTime=113143670061(≈5555年)、isVip=1、boolean→true、int→1000000；PrivilegeManager legacy 判定（含 isAnyVip）與 KMP 入口 x / 實現 v 的 boolean 判定統一返回 true。7.4.9.32 起 KMP 链路會繞過 native 判定，必须同時接管</string>
     <string name="s_84ff3e62f5">hook framework 的 CountDownTimer.start()，依「直接父類別為 CountDownTimer + 建構式簽名 (Button, String, Resources)」辨識永久刪除確認框倒數計時（17.24.84 為 ml7、17.31.14 為 hw8），命中時直接呼叫 onFinish() 讓按鈕立即可用並跳過 start()，保留二次確認與刪除流程</string>
+    <string name="s_13b0ce6ff1">MemoryInfoManager 按簽名特徵定位（17.6.4 為 sj6，舊版 dh6）：h()V / 建構式 after 強制 d=true；再 hook getIsMem() 恆返回 true 並主動調 y(true) 刷新（m 被 first_api_level>34 強制 false 導致原永不顯示）</string>
 </resources>

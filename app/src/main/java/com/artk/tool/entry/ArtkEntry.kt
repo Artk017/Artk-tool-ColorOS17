@@ -242,7 +242,7 @@ class ArtkEntry : XposedModule() {
                     ctx?.let { ChargeInfoNotifyHook.install(it, prefs) }
                 }
                 // 注册静默探测接收器：app 请求时在本进程内做纯反射探测，
-                // 不 force-stop、不 am start、不抢前台（见 ProbeRunner.detectSilent）
+                // 不 force-stop、不 am start、不抢前台
                 if (ctx != null && !probeReceiverRegistered) {
                     probeReceiverRegistered = true
                     registerProbeReceiver(ctx, classLoader, packageName)

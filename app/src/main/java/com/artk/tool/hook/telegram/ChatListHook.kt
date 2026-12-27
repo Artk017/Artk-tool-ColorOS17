@@ -35,7 +35,7 @@ import io.github.libxposed.api.XposedInterface.ExceptionMode
  *
  * ## 回传
  * 结果按行编码成 `标题|未读|置顶|id`，广播给 app 落盘到
- * `artk_probe_prefs` 的 `tg_chat_list` 键，由「功能测试」页展示。
+ * `artk_probe_prefs` 的 `tg_chat_list` 键，由会话列表页展示。
  */
 object ChatListHook {
 

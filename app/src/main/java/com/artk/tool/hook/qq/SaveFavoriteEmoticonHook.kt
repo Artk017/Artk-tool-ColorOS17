@@ -14,6 +14,8 @@ import io.github.libxposed.api.XposedInterface.ExceptionMode
 import java.io.File
 import java.lang.reflect.Constructor
 import java.lang.reflect.Proxy
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
 
 /**
@@ -31,6 +33,15 @@ import java.util.Locale
  * 这里 hook `a()` 的返回值，追加 `c("save","保存",...)` 并用动态代理包装回调处理 "save"。
  * 整条链路只用宿主自己的类与资源，不引入模块自带 UI 库（AppCompat/COUI 会因资源 ID
  * 与宿主资源表冲突而崩溃），视觉与「移到最前 / 删除」完全一致。
+ *
+ * ## 原图获取（9.5.0 实测）
+ * `BaseFavoriteEmoticonInfo` 的 `path` 是 QQ 缓存文件路径（`VasExtensionDownloader.getLocalFile`
+ * 直接 `new File(path)` 检查），`url` 是动态图原图地址。缓存不存在时下载器会用 `url`
+ * 下载到 `path`（`downloadDynamicImage` / `downloadFavoriteImage`）。因此保存时：
+ *  1. `path` 有效就直接用；
+ *  2. 否则按 `url` 下载原图，避免「表情原图不可用」；
+ *  3. 一律按**文件头**嗅探真实格式（缓存文件常无扩展名或后缀与内容不符），
+ *     原字节写入 MediaStore —— GIF 保持动图，不再退化成 Bitmap 压 PNG。
  */
 object SaveFavoriteEmoticonHook {
     const val FEATURE_ID = "qq_save_favorite_emoticon"
@@ -124,15 +135,20 @@ object SaveFavoriteEmoticonHook {
         )
     }
 
-    /** 从预览配置 x.c() 取 FavoriteEmoticonInfo，再取原图 path 写相册。 */
+    /** 从预览配置 x.c() 取 FavoriteEmoticonInfo，再取原图写相册。 */
     private fun onSave(preview: Any) {
         val info = runCatching {
             preview.javaClass.getDeclaredMethod("c").apply { isAccessible = true }.invoke(preview)
         }.getOrNull() ?: return
         val context = hostContext ?: currentApplication() ?: return
-        val source = pathOf(info)?.let(::File)?.takeIf { it.isFile && it.length() > 0 }
         Thread {
+            val source = resolveSource(context, info)
             val saved = source?.let { runCatching { save(context, it) }.getOrDefault(false) } == true
+            if (!saved) {
+                Log.w(TAG, "表情原图不可用: path=${pathOf(info)} url=${urlOf(info)}")
+            }
+            // 下载的临时文件用完即删，本地缓存文件不动
+            if (source != null && source.name.startsWith("artk_emo_")) source.delete()
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(
                     context,
@@ -143,6 +159,19 @@ object SaveFavoriteEmoticonHook {
         }.start()
     }
 
+    /**
+     * 取可保存的原图：优先 QQ 缓存的 path；缓存没落地时按宿主的 url 补下载。
+     * 管理页批量保存与分享面板保存也走这里，保证 GIF 不被压成静态图。
+     */
+    internal fun resolveSource(context: Context, info: Any): File? {
+        val local = pathOf(info)?.let(::File)?.takeIf { it.isFile && it.length() > 0 }
+        // 缓存有时是静态 PNG 缩略图：内容不是 GIF 时，仍要按 url 取动态图原图
+        if (local != null && formatOf(local).first == "gif") return local
+        val downloaded = urlOf(info)?.let { downloadToCache(context, it) }
+        if (downloaded != null && formatOf(downloaded).first == "gif") return downloaded
+        return downloaded ?: local
+    }
+
     /** 从 EmoticonInfo（含父类）里取缓存原图路径，供两个保存入口复用。 */
     internal fun pathOf(info: Any): String? = runCatching {
         generateSequence(info.javaClass as Class<*>?) { it.superclass }
@@ -150,20 +179,75 @@ object SaveFavoriteEmoticonHook {
             .firstOrNull()?.get(info) as? String
     }.getOrNull()
 
+    /** 动态图原图地址：优先 url 字段，退回 getBigImageURL()。 */
+    internal fun urlOf(info: Any): String? {
+        val field = runCatching {
+            generateSequence(info.javaClass as Class<*>?) { it.superclass }
+                .mapNotNull { clazz -> runCatching { clazz.getDeclaredField("url").also { it.isAccessible = true } }.getOrNull() }
+                .firstOrNull()?.get(info) as? String
+        }.getOrNull()
+        val method = runCatching {
+            info.javaClass.getMethod("getBigImageURL").invoke(info) as? String
+        }.getOrNull()
+        return listOfNotNull(field, method).firstOrNull { it.startsWith("http", ignoreCase = true) }
+    }
+
+    /** 按宿主自己的下载源补一份原图；QQ 进程自身有网络权限，无需 root。 */
+    internal fun downloadToCache(context: Context, url: String): File? {
+        if (!url.startsWith("http", ignoreCase = true)) return null
+        return runCatching {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8_000
+            readTimeout = 15_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) QQ/9.5.0")
+        }
+        try {
+            if (conn.responseCode !in 200..299) {
+                null
+            } else {
+                val tmp = File(context.cacheDir, "artk_emo_${System.currentTimeMillis()}.tmp")
+                conn.inputStream.use { input -> tmp.outputStream().use { output -> input.copyTo(output) } }
+                if (tmp.length() > 0) tmp else { tmp.delete(); null }
+            }
+        } finally {
+            conn.disconnect()
+        }
+        }.getOrNull()
+    }
+
     internal fun currentApplication(): Context? = runCatching {
         val at = Class.forName("android.app.ActivityThread")
         at.getMethod("currentApplication").invoke(null) as? Context
     }.getOrNull()
 
-    internal fun save(context: Context, source: File): Boolean {
-        val extension = source.extension.lowercase(Locale.ROOT).ifBlank { "png" }
-        val mimeType = when (extension) {
-            "jpg", "jpeg" -> "image/jpeg"
-            "gif" -> "image/gif"
-            "webp" -> "image/webp"
-            "bmp" -> "image/bmp"
-            else -> "image/png"
+    /** 缓存文件常无扩展名或后缀与内容不符，按文件头嗅探真实格式（GIF 必须保持动图）。 */
+    private fun formatOf(file: File): Pair<String, String> {
+        val head = runCatching {
+            ByteArray(12).also { buf -> file.inputStream().use { it.read(buf) } }
+                .map { it.toInt() and 0xff }
+        }.getOrDefault(emptyList())
+        val byMagic = when {
+            head.size >= 3 && head[0] == 0x47 && head[1] == 0x49 && head[2] == 0x46 -> "gif" to "image/gif"
+            head.size >= 4 && head[0] == 0x89 && head[1] == 0x50 && head[2] == 0x4e && head[3] == 0x47 -> "png" to "image/png"
+            head.size >= 2 && head[0] == 0xff && head[1] == 0xd8 -> "jpg" to "image/jpeg"
+            head.size >= 9 && head[0] == 0x52 && head[1] == 0x49 && head[2] == 0x46 &&
+                head[3] == 0x46 && head[8] == 0x57 -> "webp" to "image/webp"
+            head.size >= 2 && head[0] == 0x42 && head[1] == 0x4d -> "bmp" to "image/bmp"
+            else -> null
         }
+        if (byMagic != null) return byMagic
+        return when (file.extension.lowercase(Locale.ROOT)) {
+            "jpg", "jpeg" -> "jpg" to "image/jpeg"
+            "gif" -> "gif" to "image/gif"
+            "webp" -> "webp" to "image/webp"
+            "bmp" -> "bmp" to "image/bmp"
+            else -> "png" to "image/png"
+        }
+    }
+
+    internal fun save(context: Context, source: File): Boolean {
+        val (extension, mimeType) = formatOf(source)
         val name = "QQ_收藏表情_${System.currentTimeMillis()}.$extension"
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)

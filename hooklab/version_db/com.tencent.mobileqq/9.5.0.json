@@ -1,0 +1,24 @@
+{
+  "_schema": 1,
+  "package": "com.tencent.mobileqq",
+  "versionName": "9.5.0",
+  "versionCode": 17430,
+  "verifiedAt": "2026-12-27T10:20:43+08:00",
+  "source": "实机保存 GIF 收藏表情验证 + jadx 单类反编译（PJZ110 / Android 17 / ColorOS V17）",
+  "note": "本次修复「保存收藏表情到相册」的两个问题：①提示「表情原图不可用」②GIF 存下来变成 PNG。根因是 BaseFavoriteEmoticonInfo 的 path 是 QQ 缓存文件（VasExtensionDownloader.getLocalFile 直接 new File(path) 判断），GIF 原图缓存未落地时该路径无效；缓存也可能是静态 PNG 缩略图；分享面板入口在找不到本地文件时用 saveBitmap 把 Bitmap 压成 PNG。url 字段是动态图原图地址（getBigImageURL 返回它，VasExtensionDownloader.downloadDynamicImage/downloadFavoriteImage 在 path 不存在时用 url 下载到 path）。修复按「本地 GIF 缓存 → url 下载原图 → 其它本地文件 → 静态预览兜底」顺序取源，并按文件头嗅探真实格式后原字节写入 MediaStore。反编译证据：hooklab/reports/single/com_tencent_mobileqq_emoticonview_BaseFavoriteEmoticonInfo.java、..._FavoriteEmoticonInfo.java、com_tencent_mobileqq_transfile_VasExtensionDownloader.java、..._Constant.java。",
+  "features": {
+    "qq_save_favorite_emoticon": {
+      "status": "FIXED_FEATURE_BASED",
+      "hookPoint": "三处入口共用一个开关：①UniPopupPresets.a() 返回的 s 模板追加 c(\"save\",\"保存\",...) 并用 Proxy 包装 Function2 回调；②FavEmosmManageActivity 底栏加「保存到本地」批量按钮；③SharePanelSceneData.a() 追加 AppendActionItem + ShareActionViewModel.u2 拦截。①②的 FavoriteEmoticonInfo 走 SaveFavoriteEmoticonHook.resolveSource()：path 有效且文件头是 GIF 直接用，否则按 url 字段/getBigImageURL() 下载原图到 cacheDir，再按文件头（GIF89a/PNG/JPEG/WEBP/BMP）决定扩展名与 MIME 原字节复制进 Pictures/QQ收藏表情。③「表情详情/分享至」场景的 SharePanelParam 不含图片数据（d=\"emote_detail\"、w() 预览 Bitmap 为空、宿主走 UNKNOWN 分支），改为遍历当前 Activity View 树找 URLDrawable，取其 protocol_vas_extension_image://<business>/<path> 的 file 段作为 QQ 缓存原图（必须用宿主 ClassLoader 加载 mqq.app.Foreground），并保留 findImageFile/findImageUrl/Bitmap 兜底。",
+      "classes": [
+        "com.tencent.mobileqq.emoticonview.BaseFavoriteEmoticonInfo",
+        "com.tencent.mobileqq.emoticonview.FavoriteEmoticonInfo",
+        "com.tencent.mobileqq.transfile.VasExtensionDownloader",
+        "com.tencent.qqnt.emotion.widget.UniPopupPresets",
+        "com.tencent.qqnt.emotion.widget.s",
+        "com.tencent.mobileqq.sharepanel.action.ShareActionViewModel"
+      ],
+      "evidence": "2026-12-27 实机：长按 GIF 收藏表情点「保存」后，Pictures/QQ收藏表情/ 生成 QQ_收藏表情_1798338011070.gif（703451 B），文件头 47 49 46 38 39 61 = GIF89a，MediaStore 记录 mime_type=image/gif；分享面板入口经 URLDrawable 取源改造后由用户实测确认保存成功。注：验证期间 logcat 主缓冲在该设备只保留约十几秒，诊断需落盘或即时读取。"
+    }
+  }
+}

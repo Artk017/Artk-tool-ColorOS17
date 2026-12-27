@@ -118,20 +118,34 @@ object SaveSharePanelEmoticonHook {
     private fun saveFromParam(param: Any?) {
         if (param == null) return
         val context = SaveFavoriteEmoticonHook.currentApplication() ?: return
-        val source = findImageFile(param)
+        // 「表情详情」场景的 SharePanelParam 不含图片数据；宿主用 URLDrawable
+        // (protocol_vas_extension_image://<business>/<path>) 显示大图，URL 的 file 段就是缓存原图。
+        val drawablePath = findDrawablePath(param.javaClass.classLoader)
+        val source = drawablePath?.let(::File)?.takeIf { it.isFile && it.length() > 0 } ?: findImageFile(param)
+        val imageUrl = findImageUrl(param)
         val bitmap = runCatching {
             param.javaClass.getMethod("w").invoke(param) as? Bitmap
         }.getOrNull()
+        if (source == null && imageUrl == null && bitmap == null) {
+            Log.w(TAG, "分享面板未找到表情原图: drawable=$drawablePath")
+        }
         Toast.makeText(context, "正在保存表情…", Toast.LENGTH_SHORT).show()
         Thread {
+            val downloaded = imageUrl?.let { SaveFavoriteEmoticonHook.downloadToCache(context, it) }
+            val file = source ?: downloaded
             val saved = when {
-                source != null -> runCatching { SaveFavoriteEmoticonHook.save(context, source) }.getOrDefault(false)
+                file != null -> runCatching { SaveFavoriteEmoticonHook.save(context, file) }.getOrDefault(false)
                 bitmap != null -> runCatching { saveBitmap(context, bitmap) }.getOrDefault(false)
                 else -> false
             }
+            downloaded?.delete()
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(context, if (saved) "已保存到相册" else "保存失败：表情原图不可用",
-                    Toast.LENGTH_SHORT).show()
+                val message = when {
+                    !saved -> "保存失败：表情原图不可用"
+                    file == null -> "已保存静态预览（原图不可用）"
+                    else -> "已保存到相册"
+                }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
         }.start()
     }
@@ -159,6 +173,67 @@ object SaveSharePanelEmoticonHook {
             return null
         }
         return scan(holder, 0)
+    }
+
+    /**
+     * 遍历当前界面的 View 树，找 QQ 显示表情大图的 URLDrawable，取其协议 URL 的 file 段。
+     * 分享面板对表情详情场景不把图片数据放进 SharePanelParam（宿主走 UNKNOWN 分支），
+     * 但大图由 URLDrawable 渲染，URLDrawable.getURL().file 就是 VasExtensionDownloader
+     * 缓存的 GIF/图片路径。QQ 的类必须用宿主 ClassLoader 加载。
+     */
+    private fun findDrawablePath(hostLoader: ClassLoader): String? = runCatching {
+        val activity = Class.forName("mqq.app.Foreground", false, hostLoader)
+            .getMethod("getTopActivity").invoke(null) as? android.app.Activity
+        val root = activity?.window?.decorView ?: return null
+        var found: String? = null
+        fun walk(view: android.view.View, depth: Int) {
+            if (depth > 14 || found != null) return
+            val drawables = listOfNotNull((view as? android.widget.ImageView)?.drawable, view.background)
+            drawables.forEach { d ->
+                val cls = d.javaClass.name
+                if (cls.contains("URLDrawable", ignoreCase = true) || cls.contains("Gif", ignoreCase = true)) {
+                    val url = runCatching { d.javaClass.getMethod("getURL").invoke(d) as? java.net.URL }.getOrNull()
+                    val file = url?.file?.removePrefix("/")
+                    if (file != null && java.io.File(file).isFile) found = file
+                }
+            }
+            if (view is android.view.ViewGroup) {
+                for (i in 0 until view.childCount) walk(view.getChildAt(i), depth + 1)
+            }
+        }
+        walk(root, 0)
+        found
+    }.getOrElse { e ->
+        Log.w(TAG, "读取表情大图路径失败: ${e.javaClass.simpleName}: ${e.message}")
+        null
+    }
+
+    /** 递归找 http(s) 图片地址：本地缓存没落地时按宿主的下载源补 GIF 原图。 */
+    private fun findImageUrl(holder: Any): String? {
+        val seen = HashSet<Any>()
+        var best: String? = null
+        fun scan(value: Any?, depth: Int) {
+            if (value == null || depth > 3 || !seen.add(value)) return
+            if (value is String) {
+                if (value.startsWith("http", ignoreCase = true)) {
+                    if (best == null || value.contains("gif", ignoreCase = true) ||
+                        value.contains("emoticon", ignoreCase = true)) best = value
+                }
+                return
+            }
+            if (value is Collection<*>) {
+                value.forEach { scan(it, depth + 1) }
+                return
+            }
+            val cls = value.javaClass
+            if (cls.name.startsWith("java.") || cls.name.startsWith("android.") ||
+                cls.name.startsWith("kotlin.")) return
+            cls.declaredFields.forEach { f ->
+                runCatching { f.isAccessible = true; scan(f.get(value), depth + 1) }
+            }
+        }
+        scan(holder, 0)
+        return best
     }
 
     private fun saveBitmap(context: Context, bitmap: Bitmap): Boolean {

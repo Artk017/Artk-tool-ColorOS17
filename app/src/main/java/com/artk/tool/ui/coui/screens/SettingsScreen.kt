@@ -1,7 +1,5 @@
 package com.artk.tool.ui.coui.screens
 
-import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import com.artk.tool.BuildConfig
 import com.artk.tool.R
 import com.artk.tool.core.ConfigBackup
@@ -23,7 +20,6 @@ import com.artk.tool.ui.coui.NavRow
 import com.artk.tool.ui.coui.NavState
 import com.artk.tool.ui.coui.Screen
 import com.artk.tool.ui.coui.tag
-import com.artk.tool.update.UpdateChecker
 import com.artk.tool.update.UpdateUi
 import com.itos.coui.icons.CouiIcons
 
@@ -34,10 +30,7 @@ fun SettingsScreen(padding: PaddingValues, nav: NavState, tick: MutableIntState)
     @Suppress("UNUSED_VARIABLE") val revision = tick.intValue
 
     val uiIcon = ArtkIcons.Settings
-    val labIcon = ArtkIcons.Lab
     val updateIconNew = ArtkIcons.Update
-    val githubPainter = painterResource(R.drawable.ic_github)
-    val giteePainter = painterResource(R.drawable.ic_gitee)
 
     // SAF 文件选择：导出用 CreateDocument 写到用户指定位置，导入用 OpenDocument 读回。
     val exportLauncher = rememberLauncherForActivityResult(
@@ -73,8 +66,6 @@ fun SettingsScreen(padding: PaddingValues, nav: NavState, tick: MutableIntState)
                 icon = updateIconNew) { activity?.let { UpdateUi.checkAndShow(it) } }
             CouiDivider()
             NavRow("界面设置", "颜色模式、主题风格与界面语言", uiIcon) { nav.open(Screen.UiSettings) }
-            CouiDivider()
-            NavRow("功能测试", icon = labIcon) { nav.open(Screen.FeatureTest) }
         }
 
         CouiGroup(title = "配置管理") {
@@ -84,16 +75,6 @@ fun SettingsScreen(padding: PaddingValues, nav: NavState, tick: MutableIntState)
             CouiDivider()
             NavRow("导入配置", "从 JSON 文件恢复配置", ArtkIcons.Import) {
                 importLauncher.launch(arrayOf("*/*"))
-            }
-        }
-
-        CouiGroup(title = "关于与支持") {
-            NavRow("GitHub 仓库", UpdateChecker.GITHUB_REPO, painter = githubPainter) {
-                openUrl(context, UpdateChecker.GITHUB_REPO)
-            }
-            CouiDivider()
-            NavRow("Gitee 仓库", UpdateChecker.GITEE_REPO, painter = giteePainter) {
-                openUrl(context, UpdateChecker.GITEE_REPO)
             }
         }
 
@@ -143,9 +124,5 @@ fun SettingsScreen(padding: PaddingValues, nav: NavState, tick: MutableIntState)
         }
     }
 
-}
-
-private fun openUrl(context: android.content.Context, url: String) {
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
 

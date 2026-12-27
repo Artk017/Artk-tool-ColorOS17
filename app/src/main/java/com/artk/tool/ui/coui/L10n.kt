@@ -2,6 +2,7 @@ package com.artk.tool.ui.coui
 
 import android.content.Context
 import com.artk.tool.R
+import com.artk.tool.core.S
 import java.security.MessageDigest
 
 /**
@@ -33,7 +34,8 @@ object L10n {
     fun of(context: Context, text: String): String {
         if (!text.any { it in '\u4e00'..'\u9fff' }) return text
         val id = ids[resourceName(text)] ?: return text
-        return if (id != 0) runCatching { context.getString(id) }.getOrDefault(text) else text
+        // 发布版的资源值由 seal_strings.py 加密；S.d 对明文原样返回，调试构建不受影响
+        return if (id != 0) runCatching { S.d(context.getString(id)) }.getOrDefault(text) else text
     }
 
     private fun resourceName(text: String): String {

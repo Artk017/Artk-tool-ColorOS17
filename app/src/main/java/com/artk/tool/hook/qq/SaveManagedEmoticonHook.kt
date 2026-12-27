@@ -114,9 +114,9 @@ object SaveManagedEmoticonHook {
         Thread {
             var ok = 0
             selected.forEach { info ->
-                val source = SaveFavoriteEmoticonHook.pathOf(info)
-                    ?.let(::File)?.takeIf { it.isFile && it.length() > 0 }
+                val source = SaveFavoriteEmoticonHook.resolveSource(context, info)
                 if (source != null && runCatching { SaveFavoriteEmoticonHook.save(context, source) }.getOrDefault(false)) ok++
+                if (source != null && source.name.startsWith("artk_emo_")) source.delete()
             }
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(context, "已保存 $ok/${selected.size} 张到相册", Toast.LENGTH_SHORT).show()

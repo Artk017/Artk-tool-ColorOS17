@@ -1,7 +1,7 @@
 # Android Artk Tool
 
 面向 **ColorOS / OPlus（OPPO / OnePlus / Realme）** 的系统增强模块，基于 LSPosed。
-需要在已 root 且安装 LSPosed 的设备上使用；当前版本 **0.7.4**。
+需要在已 root 且安装 LSPosed 的设备上使用；当前版本 **1.0.0**。
 
 ![界面预览](docs/preview.png)
 
@@ -37,8 +37,8 @@
 
 | 平台 | 地址 |
 |---|---|
-| GitHub | https://github.com/Artk017/Android-Artk-tool |
-| Gitee（国内） | https://gitee.com/artk01337/android-artk-tool |
+| GitHub | https://github.com/Artk017/Artk-tool-ColorOS17 |
+| Gitee（国内） | https://gitee.com/artk01337/artk-tool-color-os17 |
 
 应用内「设置 → 检查更新」会同时查询两个平台的发布，任一平台有新版本即提示。
 
