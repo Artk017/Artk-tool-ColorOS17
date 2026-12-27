@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Artk Tool · 移除亮屏充电功率限制（root 侧守护）
+# Artk Tool · charge unlimit daemon (root side, non-persistent)
 #
 # 思路与剥离清单参考 oplus-charge-unthrottle v2.1 / OPLUS-ChargeGuard：
 # OPlus 充电驱动按 /proc/oplus-votable/<项>/ 的投票取 Min/Max/Set_any 决定电流上限，
