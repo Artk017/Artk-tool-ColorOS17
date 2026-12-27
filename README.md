@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/intro-banner.svg" alt="Artk Tool" width="100%">
+<img src="intro-banner.svg" alt="Artk Tool" width="100%">
 
 <sub>ColorOS 17 系统增强模块 · 正式版发布通道 · Release & updates</sub>
 
@@ -29,7 +29,7 @@
 
 ## ◆ 界面
 
-![界面预览](docs/preview.png)
+![界面预览](preview.png)
 
 浅色 / 深色、六套强调色、简体中文 / 繁體中文 / English 三种界面语言，
 页面切换动效可调，左右滑动切页且不会越界。
