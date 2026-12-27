@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/github/v/release/Artk017/Artk-tool-ColorOS17?style=flat-square&label=latest&color=4CC9F0" alt="latest">
   <img src="https://img.shields.io/badge/platform-ColorOS%2017-7B8CFF?style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/LSPosed-API%20102-8FE0FF?style=flat-square" alt="libxposed">
-  <img src="https://img.shields.io/badge/features-43-129B6F?style=flat-square" alt="features">
+  <img src="https://img.shields.io/badge/features-44-129B6F?style=flat-square" alt="features">
   <img src="https://img.shields.io/badge/UI-COUI%2017-4CC9F0?style=flat-square" alt="coui">
 </p>
 
@@ -20,7 +20,7 @@
 
 **Artk Tool** 是面向 ColorOS / OPlus（OPPO、OnePlus、Realme）设备的 LSPosed 模块。
 把系统界面与应用里那些「本该能关掉」的东西，收进一个 COUI 风格的开关面板：
-**43 个功能、17 个分类、13 个作用域**，没有占位开关。
+**44 个功能、17 个分类、13 个作用域**，没有占位开关。
 
 > 改什么、就只动什么。关闭开关立即停止对应 Hook；需要重启的作用域由配置差异推导，
 > 应用内可逐项或一键重启，不会重启手机。
@@ -77,6 +77,7 @@
 
 | 版本 | 说明 |
 | :--- | :--- |
+| 1.0.2 | 新增亮屏充电功率与解限开关、充电功率实时口径；修复 root 授权误判与软重启执行方式 |
 | 1.0.1 | 发布版安全加固；修复软重启无效、重启作用域误触发整机重启，补齐一键重启与同款弹窗 |
 | 1.0.0 | 首个正式版：发布签名、正式版代码保护与体积精简，并合并此前多轮功能适配与界面调整 |
 
