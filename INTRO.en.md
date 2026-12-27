@@ -5,12 +5,12 @@
 <sub>ColorOS 17 system enhancement module · source repository · build from source</sub>
 
 <p>
-  <img src="https://img.shields.io/badge/version-1.0.1-4CC9F0?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-4CC9F0?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/platform-ColorOS%2017-7B8CFF?style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/LSPosed-API%20102-8FE0FF?style=flat-square" alt="libxposed">
   <img src="https://img.shields.io/badge/Kotlin-2.4-A97BFF?style=flat-square" alt="kotlin">
   <img src="https://img.shields.io/badge/UI-COUI%2017-4CC9F0?style=flat-square" alt="coui">
-  <img src="https://img.shields.io/badge/features-43-129B6F?style=flat-square" alt="features">
+  <img src="https://img.shields.io/badge/features-44-129B6F?style=flat-square" alt="features">
 </p>
 
 </div>
@@ -21,7 +21,7 @@
 
 **Artk Tool** is an LSPosed module for ColorOS / OPlus devices (OPPO, OnePlus, Realme).
 It collects the things that should have been switchable in the system UI and apps
-into a single COUI-style panel: **43 implemented features, 17 UI sections, 13 scopes**, no placeholders.
+into a single COUI-style panel: **44 implemented features, 17 UI sections, 13 scopes**, no placeholders.
 
 > One rule: change only what you set out to change. Hook mounting is decoupled from switch state,
 > so turning a switch off stops its hook immediately; scopes that need a restart are derived from
@@ -70,7 +70,7 @@ to avoid jank on the first navigation.
         ┌────────────────── App process ───────────────────┐       ┌──── host process ────┐
  UI ── ModulePrefs ── RemotePreferences (libxposed) ── HookPrefs ── ArtkEntry ── Hooks
 COUI        │                     Binder                 │           │           │
-Compose  local fallback                          reads live prefs   dispatch   43 implementations
+Compose  local fallback                          reads live prefs   dispatch   44 implementations
             └───────────────────────────────────────────────┘
                                   │
                     hooklab/  ←  reversing · locating · version db · release tools

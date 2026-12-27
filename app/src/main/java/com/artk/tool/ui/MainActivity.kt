@@ -42,6 +42,12 @@ class MainActivity : ThemeActivity() {
         ModulePrefs.addOnReadyCallback(readyCallback)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 用户可能刚在 KernelSU / Magisk 里改了授权，回到界面时重新探测一次真实 su 能力
+        RunGate.refreshRootState(applicationContext)
+    }
+
     override fun onDestroy() {
         ModulePrefs.removeOnReadyCallback(readyCallback)
         super.onDestroy()

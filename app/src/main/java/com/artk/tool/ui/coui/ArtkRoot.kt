@@ -1,7 +1,12 @@
 package com.artk.tool.ui.coui
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
@@ -148,7 +153,23 @@ fun ArtkRoot() {
         ModulePrefs.addOnReadyCallback(cb)
         onDispose { ModulePrefs.removeOnReadyCallback(cb) }
     }
-    val rootReady = remember(serviceReady) { RunGate.isRootGranted(context) }
+    // root 授权状态只认真实 su 探测缓存（后台刷新 + 广播），不能用服务连通或"装了 KSU"代替
+    var rootReady by remember { mutableStateOf(RunGate.isRootGranted(context)) }
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) {
+                rootReady = RunGate.isRootGranted(context)
+            }
+        }
+        runCatching {
+            ContextCompat.registerReceiver(
+                context, receiver, IntentFilter(RunGate.ACTION_STATE_CHANGED),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    LaunchedEffect(Unit) { RunGate.refreshRootState(context) }
     val accessGranted = rootReady && serviceReady
     LaunchedEffect(accessGranted) {
         if (!accessGranted) {
@@ -284,7 +305,7 @@ fun ArtkRoot() {
                     .tag(DebugMarks.pageTag(target))
                 ) {
                     when (target) {
-                        Screen.Home -> HomeScreen(padding, nav, tick)
+                        Screen.Home -> HomeScreen(padding, nav, tick, rootReady)
                         Screen.Features -> FeaturesScreen(padding, nav, tick)
                         Screen.Search -> SearchScreen(padding, nav, tick)
                         Screen.Settings -> SettingsScreen(padding, nav, tick)
@@ -297,21 +318,22 @@ fun ArtkRoot() {
             }
         }
 
-        // 重启方式：COUI 官方确认弹窗（标题 + 说明 + 胶囊按钮栏）。
-        // 旧实现用 SingleChoiceDialog 的空白单选圈表示"点一下立即执行"的动作，语义与样式都不对；
-        // 软重启属于破坏性操作，放在 neutral 槽位由 COUI 用警示色绘制。
+        // 常驻「重启」按钮：整机重启（confirm）与软重启（neutral，警示色）。
+        // 这里只管手机/framework，不做任何作用域重启。
         if (restartChooserOpen) {
             Dialog(
                 onDismissRequest = { restartChooserOpen = false },
                 placement = CouiDialogPlacement.Center,
-                title = L10n.of(context, "重启作用域"),
-                message = L10n.of(context, "重启只作用于待重启作用域；软重启重启系统框架，均不会重启手机"),
+                title = L10n.of(context, "重启"),
+                message = L10n.of(context, "重启将重新启动手机；软重启只重启系统框架，保留系统应用更新"),
                 confirmAction = CouiDialogAction(
-                    text = L10n.of(context, "一键重启作用域"),
+                    text = L10n.of(context, "重启"),
                     onClick = {
                         restartChooserOpen = false
-                        if (!ScopeRestart.restartAll(context, view) { tick.intValue++ }) {
-                            Toast.makeText(context, L10n.of(context, "请先授权 root / 没有待重启作用域"), Toast.LENGTH_SHORT).show()
+                        ScopeRestart.rebootDevice { ok ->
+                            view.post {
+                                if (!ok) Toast.makeText(context, L10n.of(context, "重启执行失败"), Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }
                 ),
@@ -319,7 +341,7 @@ fun ArtkRoot() {
                     text = L10n.of(context, "软重启"),
                     onClick = {
                         restartChooserOpen = false
-                        ScopeRestart.softReboot { ok ->
+                        ScopeRestart.softReboot(context) { ok ->
                             view.post {
                                 Toast.makeText(context,
                                     L10n.of(context, if (ok) "软重启已执行" else "软重启执行失败"),
@@ -345,7 +367,7 @@ fun ArtkRoot() {
                 title = L10n.of(context, "重启作用域"),
                 message = L10n.of(context, "点击项目名称单独重启，或一键重启全部作用域"),
                 confirmAction = CouiDialogAction(
-                    text = L10n.of(context, "一键重启作用域"),
+                    text = L10n.of(context, "一键重启"),
                     onClick = {
                         scopeChooserOpen = false
                         if (!ScopeRestart.restartAll(context, view) { tick.intValue++ }) {

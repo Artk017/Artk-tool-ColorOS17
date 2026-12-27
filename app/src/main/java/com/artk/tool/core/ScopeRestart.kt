@@ -15,36 +15,61 @@ import com.google.android.material.snackbar.Snackbar
  *  - 把开关改回原值后，该功能自动不再需要重启，黄色标题随之消失；
  *  - 同一作用域里没动过的功能，不会因为别的功能改过而一起标黄。
  *
- * system_server（android）：软重启（ksud soft-reboot），等价重启 framework；
+ * system_server（android）：软重启，等价重启 framework；
  * 其它 scope：force-stop 对应包；SystemUI 用 killall 更彻底（含子进程）。
  *
- * **绝不使用 `reboot` / `svc power reboot`**：那会整机重启，不是重启作用域。
- * 没有 ksud 时退化为 `kill $(pidof system_server)`，由 zygote 拉回 framework。
+ * 软重启的实现参考 KernelSU 管理器 v3.3.2（`n42.w()` / `n42.c()` / `n42.k()`）：
+ * 它用**管理器自带的 `nativeLibraryDir/libksud.so soft-reboot`**，并在
+ * `libksud.so debug su -g` / `su -mm`（master mount namespace）的 root shell 里执行。
+ * 直接 `su -c '/data/adb/ksud soft-reboot'` 会静默失效。故这里：
+ *  - 优先拿 KSU 管理器自带的 libksud.so（应用内 <queries> 已声明该包）；
+ *  - 用 `su -M -c`（mountMaster）执行，且异步化避免 framework 重启挂住 su 被超时杀掉。
+ *
+ * **作用域重启绝不调用 `reboot` / `svc power reboot`**；整机重启是 [rebootDevice] 的职责。
  */
 object ScopeRestart {
 
     /** 重启作用域完成后广播，页面据此刷新黄色标题与重启按钮可见性 */
     const val ACTION_RESTART_DONE = "com.artk.tool.action.RESTART_DONE"
 
-    private val SOFT_REBOOT_BODY =
-        "if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; " +
-            "elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; " +
-            "else kill \$(pidof system_server); fi"
+    /** KSU 管理器自带的 ksud 可执行文件；拿不到时退回 KSU 安装路径。 */
+    private fun ksudBinary(context: Context): String = runCatching {
+        val info = context.packageManager.getPackageInfo("me.weishu.kernelsu", 0)
+        val dir = info.applicationInfo?.nativeLibraryDir
+        val lib = dir?.let { java.io.File(it, "libksud.so") }
+        if (lib != null && lib.canExecute()) lib.absolutePath else null
+    }.getOrNull() ?: "/data/adb/ksud"
 
-    /** 单作用域重启命令 */
-    private fun commandFor(scope: ScopeProcess): String = when (scope) {
-        ScopeProcess.SYSTEM_SERVER -> SOFT_REBOOT_BODY
+    private fun softRebootBody(context: Context): String {
+        val ksud = ksudBinary(context)
+        return "if [ -x '$ksud' ]; then '$ksud' soft-reboot; else kill \$(pidof system_server); fi"
+    }
+
+    /** 单作用域重启命令；framework 重启不会返回，必须异步。 */
+    private fun commandFor(scope: ScopeProcess, context: Context): String = when (scope) {
+        ScopeProcess.SYSTEM_SERVER -> "(${softRebootBody(context)}) >/dev/null 2>&1 &"
         ScopeProcess.SYSTEM_UI -> "killall com.android.systemui"
         else -> "am force-stop ${scope.packageName}"
     }
 
-    /**
-     * 单独触发软重启。framework 重启时命令不会正常返回，
-     * 所以必须异步丢到后台（`>/dev/null 2>&1 &`），否则会被 exec 超时杀掉、表现为「没效果」。
-     */
-    fun softReboot(onResult: (Boolean) -> Unit = {}) {
+    /** 软重启系统框架（顶栏「重启」弹窗的 neutral 动作）。 */
+    fun softReboot(context: Context, onResult: (Boolean) -> Unit = {}) {
         Thread {
-            val ok = RootShell.exec("($SOFT_REBOOT_BODY) >/dev/null 2>&1 &", timeoutSeconds = 5) != null
+            val ok = RootShell.exec(
+                "(${softRebootBody(context)}) >/dev/null 2>&1 &",
+                timeoutSeconds = 5, mountMaster = true
+            ) != null
+            onResult(ok)
+        }.start()
+    }
+
+    /** 整机重启（顶栏「重启」弹窗的 confirm 动作），与 KSU 的 `/svc power reboot || reboot` 一致。 */
+    fun rebootDevice(onResult: (Boolean) -> Unit = {}) {
+        Thread {
+            val ok = RootShell.exec(
+                "(/system/bin/svc power reboot || /system/bin/reboot) >/dev/null 2>&1 &",
+                timeoutSeconds = 5, mountMaster = true
+            ) != null
             onResult(ok)
         }.start()
     }
@@ -95,7 +120,7 @@ object ScopeRestart {
         }
         ModulePrefs.markApplied(context, featuresOf(listOf(scope)))
         if (running) {
-            Thread { RootShell.exec(commandFor(scope), timeoutSeconds = 5) }.start()
+            Thread { RootShell.exec(commandFor(scope, context), timeoutSeconds = 5, mountMaster = true) }.start()
             android.widget.Toast.makeText(context.applicationContext, "正在重启 ${scope.label} 以应用设置", android.widget.Toast.LENGTH_SHORT).show()
         } else {
             Log.i("ScopeRestart", "${scope.label} 未运行，配置将在下次启动时生效")
@@ -116,7 +141,7 @@ object ScopeRestart {
         onDone()
         context.sendBroadcast(Intent(ACTION_RESTART_DONE).setPackage(context.packageName))
         Snackbar.make(anchor, "正在重启 ${scope.label} 作用域…", Snackbar.LENGTH_SHORT).show()
-        Thread { RootShell.exec(commandFor(scope), timeoutSeconds = 5) }.start()
+        Thread { RootShell.exec(commandFor(scope, context), timeoutSeconds = 5, mountMaster = true) }.start()
         return true
     }
 
@@ -134,15 +159,11 @@ object ScopeRestart {
         // system_server 放最后（重启 framework 会带走其它进程）
         val ordered = scopes.filter { it != ScopeProcess.SYSTEM_SERVER } +
             scopes.filter { it == ScopeProcess.SYSTEM_SERVER }
-        // system_server 放最后且异步执行，避免 framework 重启挂住整个 su 脚本导致 exec 超时
-        val script = ordered.joinToString("; ") {
-            if (it == ScopeProcess.SYSTEM_SERVER) "($SOFT_REBOOT_BODY) >/dev/null 2>&1 &"
-            else commandFor(it)
-        }
+        val script = ordered.joinToString("; ") { commandFor(it, context) }
         onDone()
         context.sendBroadcast(Intent(ACTION_RESTART_DONE).setPackage(context.packageName))
         Snackbar.make(anchor, "正在重启 ${ordered.size} 个待重启作用域…", Snackbar.LENGTH_SHORT).show()
-        Thread { RootShell.exec(script, timeoutSeconds = 8) }.start()
+        Thread { RootShell.exec(script, timeoutSeconds = 8, mountMaster = true) }.start()
         return true
     }
 }

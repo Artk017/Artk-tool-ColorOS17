@@ -273,9 +273,18 @@
     <string name="s_12ab5ff0b4">三层接管：VipInfoModel 全部构造器 before 改 expireTime/leftTime=113143670061(≈5555年)、isVip=1、boolean→true、int→1000000；PrivilegeManager legacy 判定（含 isAnyVip）與 KMP 入口 x / 實現 v 的 boolean 判定統一返回 true。7.4.9.32 起 KMP 链路會繞過 native 判定，必须同時接管</string>
     <string name="s_84ff3e62f5">hook framework 的 CountDownTimer.start()，依「直接父類別為 CountDownTimer + 建構式簽名 (Button, String, Resources)」辨識永久刪除確認框倒數計時（17.24.84 為 ml7、17.31.14 為 hw8），命中時直接呼叫 onFinish() 讓按鈕立即可用並跳過 start()，保留二次確認與刪除流程</string>
     <string name="s_13b0ce6ff1">MemoryInfoManager 按簽名特徵定位（17.6.4 為 sj6，舊版 dh6）：h()V / 建構式 after 強制 d=true；再 hook getIsMem() 恆返回 true 並主動調 y(true) 刷新（m 被 first_api_level>34 強制 false 導致原永不顯示）</string>
-    <string name="s_37d2a2285c">一鍵重啟作用域</string>
-    <string name="s_2d063cf457">重啟只作用於待重啟作用域；軟重啟重啟系統框架，均不會重啟手機</string>
     <string name="s_1b5f79dc07">點擊項目名稱單獨重啟，或一鍵重啟全部作用域</string>
     <string name="s_0a037d631c">軟重啟已執行</string>
     <string name="s_ac53aad3c2">軟重啟執行失敗</string>
+    <string name="s_8bff8236e1">重啟將重新啟動手機；軟重啟只重啟系統框架，保留系統應用更新</string>
+    <string name="s_3393ed4707">一鍵重啟</string>
+    <string name="s_a8c1c9f02b">重啟執行失敗</string>
+    <string name="s_665abffdd8">請在 KernelSU / Magisk 中授權</string>
+    <string name="s_eaf7e94267">亮屏充電功率</string>
+    <string name="s_86d5b398a2">移除亮屏充電功率限制</string>
+    <string name="s_7e3c5ace90">已開啟：充電時會剝離亮屏限流策略票</string>
+    <string name="s_c973b734ff">已關閉：充電策略已恢復系統預設</string>
+    <string name="s_d2bee3ab55">執行失敗：請確認已授予 root 權限</string>
+    <string name="s_702831dbd6">免注入：root 守護腳本週期讀 /proc/oplus-votable/*/status，剝離 USER_VOTER/LED_ON_VOTER/HIDL_VOTER/COOL_DOWN_VOTER/STRATEGY_VOTER 等系統策略票後按原規則重算並寫 force_val+force_active；電池保護票保留，分級過溫、拔線、腳本退出均立即撤銷</string>
+    <string name="s_72b98634ba">亮屏時不再因系統溫控策略壓低充電功率</string>
 </resources>

@@ -3,6 +3,7 @@ package com.artk.tool
 import android.util.Log
 import android.app.Application
 import com.artk.tool.core.ChargeInfoController
+import com.artk.tool.core.ChargeLimitController
 import com.artk.tool.core.ModulePrefs
 import com.artk.tool.core.ThemePrefs
 import com.artk.tool.ui.ThemeActivity
@@ -18,5 +19,7 @@ class ArtkApp : Application() {
         ThemePrefs.applyNightMode(this)
         ModulePrefs.init(this)
         ChargeInfoController.init(this)
+        ChargeLimitController.startObserving(this)
+        ChargeLimitController.init(this)
     }
 }

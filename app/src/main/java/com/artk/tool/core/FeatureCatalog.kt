@@ -165,6 +165,16 @@ object FeatureCatalog {
                     feasibility = READY,
                     verified = true,
                     implemented = true
+                ),
+                Feature(
+                    id = ChargeLimitController.FEATURE_ID,
+                    title = "移除亮屏充电功率限制",
+                    summary = "亮屏时不再因系统温控策略压低充电功率",
+                    hookPoint = "免注入：root 守护脚本周期读 /proc/oplus-votable/*/status，剥离 USER_VOTER/LED_ON_VOTER/HIDL_VOTER/COOL_DOWN_VOTER/STRATEGY_VOTER 等系统策略票后按原 Min/Max/Set_any 规则重算并写 force_val+force_active；BCC/STEP/EIS/温度分档等电池自身保护票保留，电池 ≥45℃ 或尾插 ≥60℃ 连续 3 次(回落 6 次+45s 保持)、拔线、脚本退出均立即撤销",
+                    scope = SYSTEM_SERVER,
+                    feasibility = NO_INJECT,
+                    verified = true,
+                    implemented = true
                 )
             )
         ),

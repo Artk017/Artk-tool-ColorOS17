@@ -30,6 +30,7 @@ class BootReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         ModulePrefs.init(app)
         ChargeInfoController.init(app)
+        ChargeLimitController.init(app)
         Log.i("BootReceiver", "开机/更新后自启：偏好与电池监听已就绪")
     }
 

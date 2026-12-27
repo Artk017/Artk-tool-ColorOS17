@@ -5,12 +5,12 @@
 <sub>ColorOS 17 系统增强模块 · 源码仓库 · 从源码构建</sub>
 
 <p>
-  <img src="https://img.shields.io/badge/version-1.0.1-4CC9F0?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-1.0.2-4CC9F0?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/platform-ColorOS%2017-7B8CFF?style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/LSPosed-API%20102-8FE0FF?style=flat-square" alt="libxposed">
   <img src="https://img.shields.io/badge/Kotlin-2.4-A97BFF?style=flat-square" alt="kotlin">
   <img src="https://img.shields.io/badge/UI-COUI%2017-4CC9F0?style=flat-square" alt="coui">
-  <img src="https://img.shields.io/badge/features-43-129B6F?style=flat-square" alt="features">
+  <img src="https://img.shields.io/badge/features-44-129B6F?style=flat-square" alt="features">
 </p>
 
 </div>
@@ -21,14 +21,14 @@
 
 **Artk Tool** 是面向 ColorOS / OPlus（OPPO、OnePlus、Realme）设备的 LSPosed 模块。
 它把系统界面与应用里那些「本该能关掉」的东西，收进一个 COUI 风格的开关面板：
-**43 个已实现功能、17 个界面域、13 个作用域**，没有占位开关。
+**44 个已实现功能、17 个界面域、13 个作用域**，没有占位开关。
 
 > 原则只有一条：改什么、就只动什么。功能挂载与开关状态分离，关闭开关立即停止对应 Hook；
 > 需要重启的作用域由「配置值 ≠ 已生效值」推导，不多重启一个进程。
 
 | 维度 | 现状 |
 | :--- | :--- |
-| 功能 | 43 项全部已实现，17 个 Section 按界面 / 组件域划分 |
+| 功能 | 44 项全部已实现，17 个 Section 按界面 / 组件域划分 |
 | 作用域 | 13 个，含 `system`、`android`、SystemUI、安装器、桌面及 8 个应用 |
 | 界面 | 浅色 / 深色、六套强调色、简体中文 / 繁體中文 / English、页面动效档位 |
 | 适配记录 | `hooklab/version_db` 中 19 个版本 / 11 个包，导出到 `data/compat` |
@@ -68,7 +68,7 @@
         ┌───────────────── App 进程 ─────────────────┐        ┌──── 宿主进程 ────┐
  UI ── ModulePrefs ── RemotePreferences (libxposed) ── HookPrefs ── ArtkEntry ── Hooks
 COUI        │                    Binder                  │           │           │
-Compose  本地缓存兜底                              现读开关       按包/ID 分派   43 项实现
+Compose  本地缓存兜底                              现读开关       按包/ID 分派   44 项实现
             └──────────────────────────────────────────────┘
                                   │
                     hooklab/  ← 逆向 · 定位 · 版本记录 · 发布工具

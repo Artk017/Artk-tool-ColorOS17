@@ -26,6 +26,10 @@ object FeatureControllerDispatch {
                 ChargeInfoController.onToggleChanged(context, enabled)
                 true
             }
+            ChargeLimitController.FEATURE_ID -> {
+                ChargeLimitController.onToggleChanged(context, enabled)
+                true
+            }
             else -> false
         }
     }

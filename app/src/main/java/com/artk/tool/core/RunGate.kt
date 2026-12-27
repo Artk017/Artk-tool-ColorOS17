@@ -5,9 +5,11 @@ import android.content.Intent
 
 /**
  * 运行条件总闸：模块能真正工作，必须同时满足
- *  1. 已获得 root 授权（只读探测或 libxposed 服务连通）；
+ *  1. 本应用已获得 root 授权（真实 `su -c id` 探测，见 [refreshRootState]）；
  *  2. LSPosed 中该模块处于启用状态（以 libxposed 服务连接为准）；
  *  3. 模块总开关处于打开状态。
+ *
+ * 1 与 2 是两件独立的事：框架有 root、服务连得上，都不代表本应用被 KSU/Magisk 授权。
  *
  * 界面门禁在 ArtkRoot：1 / 2 缺一则只显示主页，底栏、手势与顶栏动作全部隐藏，
  * 二级页面也不允许查看；总开关（3）只影响功能是否生效，不再控制页面可见性。
@@ -24,12 +26,32 @@ object RunGate {
     }
 
     /**
-     * Root 是否可用。参照 LuckyTool：模块 hook 能生效本身就证明设备已 root，
-     * 以 libxposed 服务连接为首选依据；服务未连（模块未激活）时用只读环境探测兜底。
-     * 不再依赖 isRootVerified（UI 重构后已无设置入口，永远是 false）。
+     * 本应用是否真的拿到 root 授权：**只认真实 `su -c id` 探测的缓存**。
+     *
+     * 曾经用「libxposed 服务连通」或「装了 KSU 管理器」兜底，导致 KSU 未给本应用授权时
+     * 仍显示「已授权」并放行门禁 —— 框架有 root / 设备有 root 环境，都不等于本应用被授权。
+     * 这里同步只读缓存，绝不触发 su；真实探测由 [refreshRootState] 在后台线程完成。
      */
-    fun isRootGranted(context: Context): Boolean =
-        ModulePrefs.isRemoteReady || RootChecker.detectEnvironment(context) != RootChecker.Env.NONE
+    fun isRootGranted(context: Context): Boolean = RootChecker.cachedGranted
+
+    /** 后台刷新 root 授权状态，完成后发广播让 UI 重新读取缓存。重复调用不会有并发 su 风暴。 */
+    fun refreshRootState(context: Context) {
+        synchronized(this) {
+            if (probing) return
+            probing = true
+        }
+        Thread {
+            try {
+                RootChecker.probeGrant()
+                notifyStateChanged(context)
+            } finally {
+                synchronized(this) { probing = false }
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    @Volatile
+    private var probing = false
 
     /** 模块在 LSPosed 中是否激活：以 libxposed 服务连接为准（LuckyTool 同款做法），零 root、零卡顿。 */
     fun isModuleEnabled(context: Context): Boolean = ModulePrefs.isRemoteReady

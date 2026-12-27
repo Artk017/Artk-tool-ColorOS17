@@ -318,9 +318,18 @@
     <string name="s_337b27c5ad">hook com.tencent.mm.storage.j9.ke(long, i9, boolean)：开关开启且 i9.getType() 为 268445456 / 285222674（撤回系统消息）时，先 i9.A1() 克隆、setMsgId(0)、j9.Dc() 插入一条新的撤回提示，再短路原 ke 让原记录保持原样；d() 后续事件照常执行（微信 8.0.81 反编译确认）</string>
     <string name="s_625fb26b4b">取消</string>
     <string name="s_12ab5ff0b4">三层接管：VipInfoModel 全部构造器 before 改 expireTime/leftTime=113143670061(≈5555年)、isVip=1、boolean→true、int→1000000；PrivilegeManager legacy 判定（含 isAnyVip）与 KMP 入口 x / 实现 v 的 boolean 判定统一返回 true。7.4.9.32 起 KMP 链路会绕过 native 判定，必须同时接管</string>
-    <string name="s_37d2a2285c">一键重启作用域</string>
-    <string name="s_2d063cf457">重启只作用于待重启作用域；软重启重启系统框架，均不会重启手机</string>
     <string name="s_1b5f79dc07">点击项目名称单独重启，或一键重启全部作用域</string>
     <string name="s_0a037d631c">软重启已执行</string>
     <string name="s_ac53aad3c2">软重启执行失败</string>
+    <string name="s_8bff8236e1">重启将重新启动手机；软重启只重启系统框架，保留系统应用更新</string>
+    <string name="s_3393ed4707">一键重启</string>
+    <string name="s_a8c1c9f02b">重启执行失败</string>
+    <string name="s_665abffdd8">请在 KernelSU / Magisk 中授权</string>
+    <string name="s_eaf7e94267">亮屏充电功率</string>
+    <string name="s_86d5b398a2">移除亮屏充电功率限制</string>
+    <string name="s_7e3c5ace90">已开启：充电时会剥离亮屏限流策略票</string>
+    <string name="s_c973b734ff">已关闭：充电策略已恢复系统默认</string>
+    <string name="s_d2bee3ab55">执行失败：请确认已授予 root 权限</string>
+    <string name="s_702831dbd6">免注入：root 守护脚本周期读 /proc/oplus-votable/*/status，剥离 USER_VOTER/LED_ON_VOTER/HIDL_VOTER/COOL_DOWN_VOTER/STRATEGY_VOTER 等系统策略票后按原 Min/Max/Set_any 规则重算并写 force_val+force_active；BCC/STEP/EIS/温度分档等电池自身保护票保留，电池 ≥45℃ 或尾插 ≥60℃ 连续 3 次(回落 6 次+45s 保持)、拔线、脚本退出均立即撤销</string>
+    <string name="s_72b98634ba">亮屏时不再因系统温控策略压低充电功率</string>
 </resources>

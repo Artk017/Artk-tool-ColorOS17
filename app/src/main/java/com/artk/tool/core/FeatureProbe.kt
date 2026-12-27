@@ -401,6 +401,9 @@ object FeatureProbe {
             else ok(feature.id, "${c.name} 构造器 ${ctors.size} 个")
         }
 
+        ChargeLimitController.FEATURE_ID ->
+            ok(feature.id, "免注入：root 投票节点 /proc/oplus-votable")
+
         else -> Result(
             feature.id, Status.IN_APP,
             if (feature.scope == ScopeProcess.SYSTEM_SERVER || feature.scope == ScopeProcess.SYSTEM_UI) {

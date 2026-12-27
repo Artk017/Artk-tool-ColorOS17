@@ -31,7 +31,9 @@ import kotlin.math.abs
  * 不 hook 任何 SystemUI 方法体，只用标准 Context.registerReceiver 监听：
  *  - `BATTERY_CHANGED`
  *  - `ADDITIONAL_BATTERY_CHANGED`（OPlus，system uid 高频下发）
- * 再加一个 3 秒轮询兜底，保证开关切换 / 拔电 / 广播缺失时也能收敛。
+ * 再加一个 1 秒轮询兜底，保证开关切换 / 拔电 / 广播缺失时也能收敛。
+ * 功率用 `BatteryManager.BATTERY_PROPERTY_CURRENT_NOW` 的瞬时电流算，
+ * 不用广播里低频缓存的 batterycurrent，避免数值滞后。
  */
 object ChargeInfoNotifyHook {
 
@@ -41,7 +43,7 @@ object ChargeInfoNotifyHook {
     private const val CHANNEL_ID = "artk_charge_info_sysui"
     private const val NOTIFICATION_ID = 20261205
     private const val ACTION_ADDITIONAL = "android.intent.action.ADDITIONAL_BATTERY_CHANGED"
-    private const val POLL_INTERVAL_MS = 3000L
+    private const val POLL_INTERVAL_MS = 1000L
 
     @Volatile
     private var prefsRef: SharedPreferences? = null
@@ -154,7 +156,14 @@ object ChargeInfoNotifyHook {
         val voltage = if (chargerVoltageMv > 0) chargerVoltageMv / 1000.0
         else (sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0) / 1000.0
 
-        val currentMa = abs(extra.intOr("batterycurrent", 0))
+        // 广播里的 batterycurrent 是低频缓存值，功率会滞后好几秒。
+        // 改用 BatteryManager 的瞬时电流（本机 OPlus 上报 mA，AOSP 标准口径是 µA，按量级兼容）。
+        val instant = runCatching {
+            (context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager)
+                ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0
+        }.getOrDefault(0)
+        val instantMa = abs(instant).let { if (it > 100_000) it / 1000 else it }
+        val currentMa = if (instantMa > 0) instantMa else abs(extra.intOr("batterycurrent", 0))
         val watt = voltage * currentMa / 1000.0
 
         val wireless = plugType == BatteryManager.BATTERY_PLUGGED_WIRELESS ||

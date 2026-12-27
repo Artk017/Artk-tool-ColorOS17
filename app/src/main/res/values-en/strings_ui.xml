@@ -281,9 +281,18 @@
     <string name="s_fa31e39c72">OPlusPackageInstallerActivity scan decision before -> invoke continue-install then short-circuit (17.0.1: t()->B(), older: t2()->P2())</string>
     <string name="s_56ef893c0a">Version dialog dispatcher void(int): on 7/8 invoke install entry and short-circuit, with reentrancy guard (17.0.1: S(int)->J())</string>
     <string name="s_13b0ce6ff1">MemoryInfoManager located by signature (sj6 in 17.6.4, dh6 in older builds): force d=true after h()/constructor, hook getIsMem() to true and trigger y(true); m is forced false by first_api_level>34</string>
-    <string name="s_37d2a2285c">Restart all scopes</string>
-    <string name="s_2d063cf457">Restart only affects pending scopes; soft reboot restarts the framework. Neither reboots the phone</string>
     <string name="s_1b5f79dc07">Tap a scope to restart it, or restart all at once</string>
     <string name="s_0a037d631c">Soft reboot triggered</string>
     <string name="s_ac53aad3c2">Soft reboot failed</string>
+    <string name="s_8bff8236e1">Reboot restarts the phone; soft reboot restarts only the system framework</string>
+    <string name="s_3393ed4707">Restart all</string>
+    <string name="s_a8c1c9f02b">Reboot failed</string>
+    <string name="s_665abffdd8">Grant in KernelSU / Magisk</string>
+    <string name="s_eaf7e94267">Screen-on charge power</string>
+    <string name="s_86d5b398a2">Remove screen-on charge power limit</string>
+    <string name="s_7e3c5ace90">Enabled: screen-on charge limit votes are stripped while charging</string>
+    <string name="s_c973b734ff">Disabled: system charging policy restored</string>
+    <string name="s_d2bee3ab55">Failed: make sure root access is granted</string>
+    <string name="s_702831dbd6">No injection: root daemon reads /proc/oplus-votable/*/status, strips system policy votes (USER/LED_ON/HIDL/COOL_DOWN/STRATEGY), recalculates and writes force_val+force_active; battery protection votes kept, force released on graded over-temp, unplug or exit.</string>
+    <string name="s_72b98634ba">Stop thermal throttling from lowering charge power while the screen is on</string>
 </resources>
