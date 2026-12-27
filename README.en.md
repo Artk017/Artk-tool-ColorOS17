@@ -1,7 +1,9 @@
 # Android Artk Tool
 
 An LSPosed module for **ColorOS / OPlus** devices (OPPO, OnePlus, Realme).
-Requires a rooted device with LSPosed installed. Current version: **1.0.0**.
+Requires a rooted device with LSPosed installed. Current version: **1.0.1**.
+
+> Architecture, capability matrix and build from source: [Project intro](INTRO.en.md) · [项目介绍](INTRO.md)
 
 ![Interface preview](docs/preview-en.png)
 
@@ -19,7 +21,7 @@ QQ and WeChat. Typical capabilities:
 - Remove the countdown before permanent deletion in Gallery
 
 Turning a switch off stops its hook immediately. Some features take effect after restarting the
-corresponding app; the built-in Feature Test and Restart Scope tools handle the check and restart.
+corresponding app; the built-in Restart Scope dialog restarts them one by one or all at once.
 
 ## Interface and settings
 

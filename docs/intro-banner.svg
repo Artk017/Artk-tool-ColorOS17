@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1024"/>
+      <stop offset="0.55" stop-color="#142344"/>
+      <stop offset="1" stop-color="#1B3357"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4CC9F0" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#4CC9F0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7B8CFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <rect x="0" y="268" width="1200" height="2" fill="url(#glow)"/>
+  <rect x="0" y="300" width="1200" height="1" fill="#4CC9F0" opacity="0.18"/>
+
+  <g opacity="0.14" fill="none" stroke="#8AB4FF" stroke-width="1">
+    <circle cx="1010" cy="120" r="150"/>
+    <circle cx="1010" cy="120" r="210"/>
+    <circle cx="1010" cy="120" r="270"/>
+  </g>
+  <g opacity="0.22" fill="#7B8CFF">
+    <circle cx="1010" cy="120" r="5"/>
+    <circle cx="860" cy="120" r="3"/>
+    <circle cx="1160" cy="120" r="3"/>
+    <circle cx="1010" cy="-30" r="3"/>
+  </g>
+
+  <g transform="translate(760 60)">
+    <rect x="0" y="0" width="330" height="290" rx="28" fill="url(#card)" stroke="#8AB4FF" stroke-opacity="0.35"/>
+    <rect x="22" y="26" width="286" height="42" rx="12" fill="#4CC9F0" opacity="0.16"/>
+    <rect x="22" y="86" width="286" height="42" rx="12" fill="#FFFFFF" opacity="0.06"/>
+    <rect x="22" y="146" width="286" height="42" rx="12" fill="#FFFFFF" opacity="0.06"/>
+    <rect x="22" y="206" width="286" height="42" rx="12" fill="#FFFFFF" opacity="0.06"/>
+    <circle cx="278" cy="47" r="11" fill="#4CC9F0"/>
+    <circle cx="278" cy="107" r="11" fill="#FFFFFF" opacity="0.25"/>
+    <circle cx="278" cy="167" r="11" fill="#FFFFFF" opacity="0.25"/>
+    <circle cx="278" cy="227" r="11" fill="#FFFFFF" opacity="0.25"/>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="72" y="86" fill="#4CC9F0" font-size="15" letter-spacing="5">COLOROS 17  /  LSPOSED MODULE</text>
+    <text x="68" y="172" fill="#FFFFFF" font-size="76" font-weight="700" letter-spacing="2">ARTK TOOL</text>
+    <text x="72" y="216" fill="#B9C9E8" font-size="21">System enhancement, one switch at a time.</text>
+    <rect x="72" y="242" width="4" height="30" fill="#4CC9F0"/>
+    <text x="90" y="264" fill="#DCE7FF" font-size="17" letter-spacing="1">43 FEATURES  ·  17 SECTIONS  ·  13 SCOPES</text>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="72" y="324" width="146" height="34" rx="17" fill="#4CC9F0" opacity="0.15" stroke="#4CC9F0" stroke-opacity="0.5"/>
+    <text x="145" y="346" fill="#8FE0FF" font-size="15" text-anchor="middle" letter-spacing="1">v1.0.1</text>
+    <text x="240" y="346" fill="#7F93B8" font-size="14" letter-spacing="2">SOURCE REPOSITORY  ·  BUILD FROM SOURCE</text>
+  </g>
+</svg>

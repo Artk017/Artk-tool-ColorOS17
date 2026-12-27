@@ -17,20 +17,36 @@ import com.google.android.material.snackbar.Snackbar
  *
  * system_server（android）：软重启（ksud soft-reboot），等价重启 framework；
  * 其它 scope：force-stop 对应包；SystemUI 用 killall 更彻底（含子进程）。
+ *
+ * **绝不使用 `reboot` / `svc power reboot`**：那会整机重启，不是重启作用域。
+ * 没有 ksud 时退化为 `kill $(pidof system_server)`，由 zygote 拉回 framework。
  */
 object ScopeRestart {
 
     /** 重启作用域完成后广播，页面据此刷新黄色标题与重启按钮可见性 */
     const val ACTION_RESTART_DONE = "com.artk.tool.action.RESTART_DONE"
 
+    private val SOFT_REBOOT_BODY =
+        "if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; " +
+            "elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; " +
+            "else kill \$(pidof system_server); fi"
+
     /** 单作用域重启命令 */
     private fun commandFor(scope: ScopeProcess): String = when (scope) {
-        ScopeProcess.SYSTEM_SERVER ->
-            "if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; " +
-                "elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; " +
-                "else /system/bin/svc power reboot || /system/bin/reboot; fi"
+        ScopeProcess.SYSTEM_SERVER -> SOFT_REBOOT_BODY
         ScopeProcess.SYSTEM_UI -> "killall com.android.systemui"
         else -> "am force-stop ${scope.packageName}"
+    }
+
+    /**
+     * 单独触发软重启。framework 重启时命令不会正常返回，
+     * 所以必须异步丢到后台（`>/dev/null 2>&1 &`），否则会被 exec 超时杀掉、表现为「没效果」。
+     */
+    fun softReboot(onResult: (Boolean) -> Unit = {}) {
+        Thread {
+            val ok = RootShell.exec("($SOFT_REBOOT_BODY) >/dev/null 2>&1 &", timeoutSeconds = 5) != null
+            onResult(ok)
+        }.start()
     }
 
     private fun featuresOf(scopes: Collection<ScopeProcess>): List<Feature> =
@@ -118,7 +134,11 @@ object ScopeRestart {
         // system_server 放最后（重启 framework 会带走其它进程）
         val ordered = scopes.filter { it != ScopeProcess.SYSTEM_SERVER } +
             scopes.filter { it == ScopeProcess.SYSTEM_SERVER }
-        val script = ordered.joinToString("; ") { commandFor(it) }
+        // system_server 放最后且异步执行，避免 framework 重启挂住整个 su 脚本导致 exec 超时
+        val script = ordered.joinToString("; ") {
+            if (it == ScopeProcess.SYSTEM_SERVER) "($SOFT_REBOOT_BODY) >/dev/null 2>&1 &"
+            else commandFor(it)
+        }
         onDone()
         context.sendBroadcast(Intent(ACTION_RESTART_DONE).setPackage(context.packageName))
         Snackbar.make(anchor, "正在重启 ${ordered.size} 个待重启作用域…", Snackbar.LENGTH_SHORT).show()

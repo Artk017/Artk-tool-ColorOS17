@@ -103,7 +103,6 @@
     <string name="s_6ae7b30166">最近刪除中點選徹底刪除後可立即確認</string>
     <string name="s_6bdab6fbee">重復鬧鐘不再長期占用狀態欄，仅在響鈴前指定小時數才顯示圖標</string>
     <string name="s_6d103699d7">個目標包</string>
-    <string name="s_6d6e291c67">已执行 soft-reboot（保留系統應用更新）</string>
     <string name="s_6e48e4e280">無法寫入所選文件</string>
     <string name="s_6e9dbbd31c">移除啟動頁應用推薦</string>
     <string name="s_6f857ff71a">發灰/塌陷</string>
@@ -271,8 +270,12 @@
     <string name="s_dc7c02623e">hook com.tencent.mm.ui.chatting.viewitems.mg 的 void(dg, int, t0, d, x, s0) 同簽名绑定方法組（8.0.81 為 j0/k0/l0/m0，折叠逻辑在 m0）：after 從首參 dg.k 取 holder ig，把 ig.e(MMNeat7extView) 的 setMaxLines 放大到 1000、ig.f(全文 TextView) 設為 GONE、ig.g gravity 復位，等价強制走宿主「不折叠」分支（微信 8.0.81 smali 確認）</string>
     <string name="s_e8e9a7d1e4">保留被撤回的原消息，并顯示「XXX撤回了一條消息」提示</string>
     <string name="s_337b27c5ad">hook com.tencent.mm.storage.j9.ke(long, i9, boolean)：開關開啟且 i9.getType() 為 268445456 / 285222674（撤回系統消息）時，先 i9.A1() 克隆、setMsgId(0)、j9.Dc() 插入一條新的撤回提示，再短路原 ke 让原记录保持原样；d() 後续事件照常执行（微信 8.0.81 反编译確認）</string>
-    <string name="s_9c44b9079c">重啟會強制停止全部待重啟作用域；軟重啟會重啟系統框架，保留系統應用更新</string>
     <string name="s_12ab5ff0b4">三层接管：VipInfoModel 全部构造器 before 改 expireTime/leftTime=113143670061(≈5555年)、isVip=1、boolean→true、int→1000000；PrivilegeManager legacy 判定（含 isAnyVip）與 KMP 入口 x / 實現 v 的 boolean 判定統一返回 true。7.4.9.32 起 KMP 链路會繞過 native 判定，必须同時接管</string>
     <string name="s_84ff3e62f5">hook framework 的 CountDownTimer.start()，依「直接父類別為 CountDownTimer + 建構式簽名 (Button, String, Resources)」辨識永久刪除確認框倒數計時（17.24.84 為 ml7、17.31.14 為 hw8），命中時直接呼叫 onFinish() 讓按鈕立即可用並跳過 start()，保留二次確認與刪除流程</string>
     <string name="s_13b0ce6ff1">MemoryInfoManager 按簽名特徵定位（17.6.4 為 sj6，舊版 dh6）：h()V / 建構式 after 強制 d=true；再 hook getIsMem() 恆返回 true 並主動調 y(true) 刷新（m 被 first_api_level>34 強制 false 導致原永不顯示）</string>
+    <string name="s_37d2a2285c">一鍵重啟作用域</string>
+    <string name="s_2d063cf457">重啟只作用於待重啟作用域；軟重啟重啟系統框架，均不會重啟手機</string>
+    <string name="s_1b5f79dc07">點擊項目名稱單獨重啟，或一鍵重啟全部作用域</string>
+    <string name="s_0a037d631c">軟重啟已執行</string>
+    <string name="s_ac53aad3c2">軟重啟執行失敗</string>
 </resources>

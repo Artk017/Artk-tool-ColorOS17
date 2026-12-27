@@ -92,7 +92,6 @@
     <string name="s_6ae7b30166">Confirm permanent delete immediately in Recently deleted</string>
     <string name="s_6bdab6fbee">Show alarm icon only near ring time</string>
     <string name="s_6d103699d7">target packages</string>
-    <string name="s_6d6e291c67">Soft reboot done (system app updates kept)</string>
     <string name="s_6e48e4e280">Cannot write selected file</string>
     <string name="s_6e9dbbd31c">Remove splash recommendations</string>
     <string name="s_6fd6c5e69a">Remove search bar rotating keywords and suggestions</string>
@@ -276,11 +275,15 @@
     <string name="s_e8e9a7d1e4">Keep the original message after recall and still show the recall notice</string>
     <string name="s_337b27c5ad">hook com.tencent.mm.storage.j9.ke(long, i9, boolean): when enabled and i9.getType() is a recall system type, clone via i9.A1(), setMsgId(0), insert a new recall notice with j9.Dc(), then short-circuit the original ke so the original record stays intact; later events in d() still run (verified on WeChat 8.0.81)</string>
     <string name="s_625fb26b4b">Cancel</string>
-    <string name="s_9c44b9079c">Restart force-stops all pending scopes; soft reboot restarts the system framework and keeps system app updates</string>
     <string name="s_12ab5ff0b4">Three layers: spoof VipInfoModel constructor args (expireTime/leftTime=113143670061, isVip=1, booleans=true, int=1000000); force legacy PrivilegeManager checks (incl. isAnyVip) and KMP entry x / implementation v boolean checks to true. Since 7.4.9.32 the KMP chain bypasses native checks, so both must be hooked</string>
     <string name="s_84ff3e62f5">Hook framework CountDownTimer.start(); identify the permanent-delete countdown by its direct superclass and (Button, String, Resources) constructor signature (ml7 in 17.24.84, hw8 in 17.31.14), invoke onFinish() and skip start() so the button is enabled immediately; confirmation and deletion flow unchanged</string>
     <string name="s_f20c285089">AppDetail redirection check forced to 9 (skip verification, no jump). Installer 17.0.1 uses x5.a(Context); older builds use m1.c static int(Context,String)</string>
     <string name="s_fa31e39c72">OPlusPackageInstallerActivity scan decision before -> invoke continue-install then short-circuit (17.0.1: t()->B(), older: t2()->P2())</string>
     <string name="s_56ef893c0a">Version dialog dispatcher void(int): on 7/8 invoke install entry and short-circuit, with reentrancy guard (17.0.1: S(int)->J())</string>
     <string name="s_13b0ce6ff1">MemoryInfoManager located by signature (sj6 in 17.6.4, dh6 in older builds): force d=true after h()/constructor, hook getIsMem() to true and trigger y(true); m is forced false by first_api_level>34</string>
+    <string name="s_37d2a2285c">Restart all scopes</string>
+    <string name="s_2d063cf457">Restart only affects pending scopes; soft reboot restarts the framework. Neither reboots the phone</string>
+    <string name="s_1b5f79dc07">Tap a scope to restart it, or restart all at once</string>
+    <string name="s_0a037d631c">Soft reboot triggered</string>
+    <string name="s_ac53aad3c2">Soft reboot failed</string>
 </resources>

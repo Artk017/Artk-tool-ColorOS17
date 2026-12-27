@@ -121,7 +121,6 @@
     <string name="s_6bdab6fbee">重复闹钟不再长期占用状态栏，仅在响铃前指定小时数才显示图标</string>
     <string name="s_6c7045153f">a.a.a.no2.processData after 剔除 40065/40071/100019/7002（26.11.3_CN；旧版 a.a.a.xp2）+ addDataAndNotifyChanged 兜底</string>
     <string name="s_6d103699d7">个目标包</string>
-    <string name="s_6d6e291c67">已执行 soft-reboot（保留系统应用更新）</string>
     <string name="s_6e48e4e280">无法写入所选文件</string>
     <string name="s_6e9dbbd31c">移除启动页应用推荐</string>
     <string name="s_6f857ff71a">发灰/塌陷</string>
@@ -318,6 +317,10 @@
     <string name="s_e8e9a7d1e4">保留被撤回的原消息，并显示「XXX撤回了一条消息」提示</string>
     <string name="s_337b27c5ad">hook com.tencent.mm.storage.j9.ke(long, i9, boolean)：开关开启且 i9.getType() 为 268445456 / 285222674（撤回系统消息）时，先 i9.A1() 克隆、setMsgId(0)、j9.Dc() 插入一条新的撤回提示，再短路原 ke 让原记录保持原样；d() 后续事件照常执行（微信 8.0.81 反编译确认）</string>
     <string name="s_625fb26b4b">取消</string>
-    <string name="s_9c44b9079c">重启会强制停止全部待重启作用域；软重启会重启系统框架，保留系统应用更新</string>
     <string name="s_12ab5ff0b4">三层接管：VipInfoModel 全部构造器 before 改 expireTime/leftTime=113143670061(≈5555年)、isVip=1、boolean→true、int→1000000；PrivilegeManager legacy 判定（含 isAnyVip）与 KMP 入口 x / 实现 v 的 boolean 判定统一返回 true。7.4.9.32 起 KMP 链路会绕过 native 判定，必须同时接管</string>
+    <string name="s_37d2a2285c">一键重启作用域</string>
+    <string name="s_2d063cf457">重启只作用于待重启作用域；软重启重启系统框架，均不会重启手机</string>
+    <string name="s_1b5f79dc07">点击项目名称单独重启，或一键重启全部作用域</string>
+    <string name="s_0a037d631c">软重启已执行</string>
+    <string name="s_ac53aad3c2">软重启执行失败</string>
 </resources>

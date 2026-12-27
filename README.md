@@ -1,7 +1,9 @@
 # Android Artk Tool
 
 面向 **ColorOS / OPlus（OPPO / OnePlus / Realme）** 的系统增强模块，基于 LSPosed。
-需要在已 root 且安装 LSPosed 的设备上使用；当前版本 **1.0.0**。
+需要在已 root 且安装 LSPosed 的设备上使用；当前版本 **1.0.1**。
+
+> 想看架构、能力矩阵与源码构建？ [项目介绍](INTRO.md) · [Project intro](INTRO.en.md)
 
 ![界面预览](docs/preview.png)
 
@@ -18,7 +20,7 @@
 - 移除相册「彻底删除」的倒计时等待
 
 开关关闭即刻停止对应 Hook；部分功能需要重启对应的作用域应用后生效，
-应用内「功能测试」和「重启作用域」可以直接完成检查与重启。
+应用内「重启作用域」弹窗可以逐项或一键重启待生效的作用域。
 
 ## 界面与设置
 
