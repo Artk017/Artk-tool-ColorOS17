@@ -29,7 +29,7 @@
 
 ## ◆ 界面
 
-![界面预览](https://gitee.com/artk01337/android-artk-tool/raw/master/docs/preview.png)
+![界面预览](https://gitee.com/artk01337/android-artk-tool/raw/master/docs/screens.png)
 
 浅色 / 深色、六套强调色、简体中文 / 繁體中文 / English 三种界面语言，
 页面切换动效可调，左右滑动切页且不会越界。
