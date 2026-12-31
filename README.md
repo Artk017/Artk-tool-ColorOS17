@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/github/v/release/Artk017/Artk-tool-ColorOS17?style=flat-square&label=latest&color=4CC9F0" alt="latest">
   <img src="https://img.shields.io/badge/platform-ColorOS%2017-7B8CFF?style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/LSPosed-API%20102-8FE0FF?style=flat-square" alt="libxposed">
-  <img src="https://img.shields.io/badge/features-44-129B6F?style=flat-square" alt="features">
+  <img src="https://img.shields.io/badge/features-45-129B6F?style=flat-square" alt="features">
   <img src="https://img.shields.io/badge/UI-COUI%2017-4CC9F0?style=flat-square" alt="coui">
 </p>
 
@@ -20,7 +20,7 @@
 
 **Artk Tool** 是面向 ColorOS / OPlus（OPPO、OnePlus、Realme）设备的 LSPosed 模块。
 把系统界面与应用里那些「本该能关掉」的东西，收进一个 COUI 风格的开关面板：
-**44 个功能、17 个分类、13 个作用域**，没有占位开关。
+**45 个功能、17 个分类、13 个作用域**，没有占位开关。
 
 > 改什么、就只动什么。关闭开关立即停止对应 Hook；需要重启的作用域由配置差异推导，
 > 应用内可逐项或一键重启，不会重启手机。
@@ -77,6 +77,7 @@
 
 | 版本 | 说明 |
 | :--- | :--- |
+| 1.1.2 | 新增日历「显示星期几」、界面缩放与顶栏/底栏模糊开关、LSPosed 日志输出开关、微信「阻止自己消息撤回」；软件相关列表改为分组折叠；修复闹钟图标常驻与微信撤回提示 |
 | 1.0.4 | 新增「安装 Google Play」一站式安装（发布仓下载、分卷合并、进度/速度/剩余时间）；LSPosed 模块列表加入软件介绍 |
 | 1.0.3 | 界面全面重做为 COUI 17 原生组件；新增搜索历史、分类批量全选/全不选、底栏留白调节与更新进度展示 |
 | 1.0.2 | 新增亮屏充电功率与解限开关、充电功率实时口径；修复 root 授权误判与软重启执行方式 |
